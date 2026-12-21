@@ -640,8 +640,8 @@
   </main>
 
   <script>
-    // Optional automatic POST endpoint (leave "" to use zero-server Copy/Download JSON flow)
-    const SUBMIT_ENDPOINT = "";
+    const SUBMIT_ENDPOINT = "https://api.web3forms.com/submit";
+    const WEB3FORMS_ACCESS_KEY = "e45a85da-15e6-4df5-b37b-1f349e4fe8a6";
     const STORAGE_KEY = "music_eval_2026_state_v1";
     const MIN_LISTEN_SEC = 5.0;
 
@@ -756,18 +756,21 @@
         nextBtn: "下一题 →",
         nextStageB: "进入第二部分（文本对比）→",
         nextStageC: "进入第三部分（低音编配）→",
-        finishBtn: "完成全部评测，生成结果 →",
+        finishBtn: "完成全部评测并自动提交 →",
         errListen: "请先试听当前页面所有音频至少 5 秒后再继续。",
         errRate: "请先完成当前页面的所有必填评分/选择。",
         doneTitle: "🎉 全部评测已完成，非常感谢您的参与！",
-        doneDesc: "您一共完成了 10 段管弦评分、4 组文本音乐对比与 4 对低音和声对比。请点击下方按钮将匿名结果发送给评测发起人：",
-        copyBtn: "📋 一键复制评测结果（直接粘贴发微信即可）",
+        doneDesc: "您一共完成了 10 段管弦评分、4 组文本音乐对比与 4 对低音和声对比。",
+        uploadingMsg: "⏳ 正在自动提交您的匿名评测结果，请稍候（通常 1–2 秒）…",
+        autoUploaded: "✅ 评测结果已自动保存成功！您现在可以直接关闭此页面，无需其他操作，非常感谢！",
+        autoUploadFail: "⚠️ 当前网络未能自动上传（可能受网络波动或代理影响）。您可以先点「重新自动提交」，或直接点下方「一键复制」发给研究者：",
+        retryBtn: "🔄 重新尝试自动提交",
+        backupSummary: "（可选）展开查看或备份我的匿名提交记录",
+        copyBtn: "📋 一键复制评测结果（发微信即可）",
         copiedMsg: "✅ 已复制到剪贴板！请直接返回微信/聊天窗口粘贴发送，感谢！",
         copyFallback: "您的浏览器限制了自动复制，请长按下方文本框全选并复制。",
         downloadBtn: "💾 下载结果文件 (.json)",
-        downloadedMsg: "✅ 已开始下载 JSON 文件，可将文件直接发给评测发起人！",
-        autoUploaded: "✅ 结果已自动上传至评测服务器，您无需手动发送（也可留存备份）。",
-        autoUploadFail: "提示：自动上传未连通，请直接点击上方「一键复制」或「下载文件」发给研究者。",
+        downloadedMsg: "✅ 已开始下载 JSON 文件！",
         rawSummaryLabel: "匿名结果代码（单行紧凑 JSON，不含任何隐私信息）：",
         backReview: "← 返回检查答案",
         statTime: (m, s) => `本次用时：${m} 分 ${s} 秒`,
@@ -844,18 +847,21 @@
         nextBtn: "Next →",
         nextStageB: "Continue to Part 2 (Text-to-Music) →",
         nextStageC: "Continue to Part 3 (Bass A/B) →",
-        finishBtn: "Finish Study & Generate Results →",
+        finishBtn: "Finish Study & Auto-Submit →",
         errListen: "Please listen to each clip on this page for at least 5 seconds before continuing.",
         errRate: "Please complete all required ratings / choices on this page.",
         doneTitle: "🎉 Thank you! Evaluation Complete",
-        doneDesc: "You completed all 10 orchestral ratings, 4 text-to-music comparisons, and 4 bass harmonization pairs. Please share your anonymous result code with the study organizer:",
-        copyBtn: "📋 Copy Result Code (Paste directly in chat/email)",
+        doneDesc: "You completed all 10 orchestral ratings, 4 text-to-music comparisons, and 4 bass harmonization pairs.",
+        uploadingMsg: "⏳ Automatically saving your anonymous responses, please wait…",
+        autoUploaded: "✅ Your anonymous ratings have been submitted and saved automatically! You may now close this page. Thank you!",
+        autoUploadFail: "⚠️ Automatic submission could not reach the server (network/firewall issue). Please try Retry Submit first, or use Copy/Download below:",
+        retryBtn: "🔄 Retry Automatic Submit",
+        backupSummary: "(Optional) View or save a local backup of your submission",
+        copyBtn: "📋 Copy Result Code (Fallback)",
         copiedMsg: "✅ Copied to clipboard! Please paste and send it to the organizer.",
         copyFallback: "Automatic copy was blocked by your browser. Please copy the text box below manually.",
         downloadBtn: "💾 Download Result File (.json)",
-        downloadedMsg: "✅ JSON file downloaded. You can send it directly to the organizer!",
-        autoUploaded: "✅ Results were automatically uploaded to the study server (backup options remain below).",
-        autoUploadFail: "Note: Auto-upload endpoint unavailable; please use Copy or Download below.",
+        downloadedMsg: "✅ JSON file downloaded!",
         rawSummaryLabel: "Anonymous Result JSON (compact single-line, contains no personal identity):",
         backReview: "← Review Answers",
         statTime: (m, s) => `Elapsed time: ${m}m ${s}s`,
@@ -1446,6 +1452,9 @@
       const compactJson = JSON.stringify(payload);
       const mins = Math.floor(payload.duration_sec / 60);
       const secs = payload.duration_sec % 60;
+      const statusHtml = STATE.uploaded
+        ? `<div class="notice-box teal" style="font-size:15px; font-weight:700; padding:16px;">${T.autoUploaded}</div>`
+        : `<div class="notice-box" style="font-size:14.5px; font-weight:600; padding:14px;">${T.uploadingMsg}</div>`;
 
       return `
         <div class="card">
@@ -1456,18 +1465,32 @@
             <span class="badge">${T.statTime(mins, secs)}</span>
           </div>
 
-          <div id="upload-status"></div>
+          <div id="upload-status">${statusHtml}</div>
 
-          <div class="submit-actions">
-            <button type="button" class="btn btn-teal" onclick="copyResultJson()">${T.copyBtn}</button>
-            <button type="button" class="btn btn-primary" onclick="downloadResultJson()">${T.downloadBtn}</button>
+          <div id="fallback-panel" style="display:none; margin-top:14px;">
+            <div class="submit-actions">
+              <button type="button" class="btn btn-primary" onclick="retryAutoUpload()">${T.retryBtn}</button>
+              <button type="button" class="btn btn-teal" onclick="copyResultJson()">${T.copyBtn}</button>
+              <button type="button" class="btn btn-secondary" onclick="downloadResultJson()">${T.downloadBtn}</button>
+            </div>
+            <div class="status-toast" id="copy-toast"></div>
+            <div class="form-group" style="margin-top:10px">
+              <label class="form-label" for="result-json-box">${T.rawSummaryLabel}</label>
+              <textarea id="result-json-box" class="result-area" readonly onclick="this.select()">${escapeHtml(compactJson)}</textarea>
+            </div>
           </div>
-          <div class="status-toast" id="copy-toast"></div>
 
-          <div class="form-group" style="margin-top:14px">
-            <label class="form-label" for="result-json-box">${T.rawSummaryLabel}</label>
-            <textarea id="result-json-box" class="result-area" readonly onclick="this.select()">${escapeHtml(compactJson)}</textarea>
-          </div>
+          <details id="backup-details" style="margin-top:16px; color:var(--muted); font-size:13px;">
+            <summary style="cursor:pointer; user-select:none;">${T.backupSummary}</summary>
+            <div style="margin-top:10px;">
+              <div class="submit-actions">
+                <button type="button" class="btn btn-secondary" onclick="copyBackupJson()">${T.copyBtn}</button>
+                <button type="button" class="btn btn-secondary" onclick="downloadResultJson()">${T.downloadBtn}</button>
+              </div>
+              <div class="status-toast" id="backup-toast"></div>
+              <textarea id="backup-json-box" class="result-area" readonly onclick="this.select()">${escapeHtml(compactJson)}</textarea>
+            </div>
+          </details>
 
           <div class="nav-bar">
             <button type="button" class="btn btn-secondary" onclick="backToTrackC()">${T.backReview}</button>
@@ -1686,19 +1709,21 @@
     window.backToTrackC = function() {
       STATE.stage = "track_c";
       STATE.idxC = STATE.assignment.trackC.length - 1;
+      STATE.uploaded = false;
       saveState(); render();
     };
 
     // Submission helpers
-    window.copyResultJson = async function() {
+    async function copyFromBox(boxId, toastId) {
       const T = t();
-      const box = document.getElementById("result-json-box");
-      const toast = document.getElementById("copy-toast");
+      const box = document.getElementById(boxId);
+      const toast = document.getElementById(toastId);
+      if (!box) return;
       const text = box.value;
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(text);
-          toast.textContent = T.copiedMsg;
+          if (toast) toast.textContent = T.copiedMsg;
           return;
         }
       } catch (e) {}
@@ -1706,11 +1731,13 @@
         box.focus();
         box.select();
         const ok = document.execCommand("copy");
-        toast.textContent = ok ? T.copiedMsg : T.copyFallback;
+        if (toast) toast.textContent = ok ? T.copiedMsg : T.copyFallback;
       } catch (e) {
-        toast.textContent = T.copyFallback;
+        if (toast) toast.textContent = T.copyFallback;
       }
-    };
+    }
+    window.copyResultJson = function() { return copyFromBox("result-json-box", "copy-toast"); };
+    window.copyBackupJson = function() { return copyFromBox("backup-json-box", "backup-toast"); };
 
     window.downloadResultJson = function() {
       const T = t();
@@ -1724,29 +1751,73 @@
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      document.getElementById("copy-toast").textContent = T.downloadedMsg;
+      const t1 = document.getElementById("copy-toast");
+      const t2 = document.getElementById("backup-toast");
+      if (t1) t1.textContent = T.downloadedMsg;
+      if (t2) t2.textContent = T.downloadedMsg;
+    };
+
+    window.retryAutoUpload = function() {
+      STATE.uploaded = false;
+      const statusEl = document.getElementById("upload-status");
+      const fbEl = document.getElementById("fallback-panel");
+      if (statusEl) statusEl.innerHTML = `<div class="notice-box" style="font-size:14.5px; font-weight:600; padding:14px;">${t().uploadingMsg}</div>`;
+      if (fbEl) fbEl.style.display = "none";
+      maybeAutoUpload();
     };
 
     async function maybeAutoUpload() {
-      if (!SUBMIT_ENDPOINT || STATE.uploaded) return;
-      const statusEl = document.getElementById("upload-status");
-      const T = t();
-      try {
-        const res = await fetch(SUBMIT_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(buildPayload())
-        });
-        if (res.ok) {
-          STATE.uploaded = true;
-          saveState();
-          if (statusEl) statusEl.innerHTML = `<div class="notice-box teal">${T.autoUploaded}</div>`;
-        } else {
-          if (statusEl) statusEl.innerHTML = `<div class="notice-box terra">${T.autoUploadFail}</div>`;
-        }
-      } catch (e) {
-        if (statusEl) statusEl.innerHTML = `<div class="notice-box terra">${T.autoUploadFail}</div>`;
+      if (!SUBMIT_ENDPOINT || !WEB3FORMS_ACCESS_KEY) {
+        const fbEl = document.getElementById("fallback-panel");
+        if (fbEl) fbEl.style.display = "block";
+        return;
       }
+      if (STATE.uploaded) return;
+      const statusEl = document.getElementById("upload-status");
+      const fbEl = document.getElementById("fallback-panel");
+      const bkEl = document.getElementById("backup-details");
+      const T = t();
+      const payload = buildPayload();
+      const bodyObj = {
+        access_key: WEB3FORMS_ACCESS_KEY,
+        subject: `[Music Eval 2026] ${payload.submission_id} (${payload.participant.music_years}, ${payload.participant.device})`,
+        from_name: "Music Listening Study 2026",
+        submission_id: payload.submission_id,
+        participant_tag: payload.participant.tag || "(anonymous)",
+        music_years: payload.participant.music_years,
+        device: payload.participant.device,
+        duration_sec: payload.duration_sec,
+        payload_json: JSON.stringify(payload)
+      };
+
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          const res = await fetch(SUBMIT_ENDPOINT, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Accept": "application/json"
+            },
+            body: JSON.stringify(bodyObj)
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data && data.success) {
+            STATE.uploaded = true;
+            saveState();
+            if (statusEl) {
+              statusEl.innerHTML = `<div class="notice-box teal" style="font-size:15px; font-weight:700; padding:16px;">${T.autoUploaded}</div>`;
+            }
+            if (fbEl) fbEl.style.display = "none";
+            if (bkEl) bkEl.style.display = "block";
+            return;
+          }
+        } catch (e) {}
+        if (attempt < 2) await new Promise(r => setTimeout(r, 1500));
+      }
+
+      if (statusEl) statusEl.innerHTML = `<div class="notice-box terra">${T.autoUploadFail}</div>`;
+      if (fbEl) fbEl.style.display = "block";
+      if (bkEl) bkEl.style.display = "none";
     }
 
     // Header buttons
