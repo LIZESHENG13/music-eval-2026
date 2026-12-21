@@ -439,7 +439,14 @@
       font-weight: 600;
       color: var(--text);
       margin-bottom: 10px;
-      line-height: 1.5;
+      line-height: 1.55;
+    }
+    .prompt-caption-en {
+      font-size: 12.5px;
+      font-weight: 400;
+      color: var(--muted);
+      margin: -4px 0 10px;
+      line-height: 1.45;
     }
     .meta-tags {
       display: flex;
@@ -679,6 +686,10 @@
       "Shakuhachi": "尺八", "Whistle": "口哨", "Ocarina": "陶笛",
       "Lead 1 (square)": "方波合成主音", "Lead 2 (sawtooth)": "锯齿波主音",
       "Pad 1 (new age)": "合成氛围铺底", "Pad 2 (warm)": "温暖合成铺底",
+      "Acoustic Guitar": "原声吉他", "Electric Guitar": "电吉他",
+      "Clean Electric Guitar": "清音电吉他", "Electric Bass": "电贝斯",
+      "Honky-tonk Piano": "酒吧钢琴", "Electric Piano": "电钢琴",
+      "String Ensemble": "弦乐合奏", "Banjo": "班卓琴",
       "Drums": "鼓组", "Percussion": "打击乐", "Piano": "钢琴", "Strings": "弦乐",
       "Guitar": "吉他", "Bass": "贝斯", "Brass": "铜管", "Organ": "风琴",
       "Synth": "合成器", "Woodwinds": "木管", "Saxophone": "萨克斯"
@@ -1324,9 +1335,16 @@
       const list = STATE.assignment.trackB;
       const idx = STATE.idxB;
       const grp = list[idx];
+      const freshGrp = (MANIFEST && MANIFEST.track_b && MANIFEST.track_b.find(x => x.group_id === grp.group_id)) || grp;
+      const capZh = freshGrp.caption_zh || "";
       const ans = STATE.ansB[grp.group_id] || { best_id: "", ratings: {} };
       const isLast = idx === list.length - 1;
       const letters = ["A", "B", "C"];
+
+      const captionBlock = (STATE.lang === "zh" && capZh)
+        ? `<div class="prompt-caption">“${escapeHtml(capZh)}”</div>
+           <div class="prompt-caption-en">原文：${escapeHtml(grp.caption)}</div>`
+        : `<div class="prompt-caption">“${escapeHtml(grp.caption)}”</div>`;
 
       return `
         <div class="card">
@@ -1341,7 +1359,7 @@
 
           <div class="prompt-box">
             <div class="prompt-label">${T.promptTitle}</div>
-            <div class="prompt-caption">“${escapeHtml(grp.caption)}”</div>
+            ${captionBlock}
             <div class="meta-tags">
               <span class="meta-tag"><b>${T.metaKey}:</b> ${escapeHtml(grp.key)}</span>
               <span class="meta-tag"><b>${T.metaTempo}:</b> ${grp.tempo} BPM</span>
