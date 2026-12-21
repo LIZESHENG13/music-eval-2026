@@ -1,0 +1,556 @@
+{
+  "version": "1.0",
+  "track_a_buckets": [
+    [
+      {
+        "id": "a_69122213",
+        "audio": "audio/a_69122213.mp3"
+      },
+      {
+        "id": "a_6dc63b29",
+        "audio": "audio/a_6dc63b29.mp3"
+      },
+      {
+        "id": "a_fd9bd61e",
+        "audio": "audio/a_fd9bd61e.mp3"
+      },
+      {
+        "id": "a_028b132d",
+        "audio": "audio/a_028b132d.mp3"
+      },
+      {
+        "id": "a_9b7c412f",
+        "audio": "audio/a_9b7c412f.mp3"
+      },
+      {
+        "id": "a_56a2664c",
+        "audio": "audio/a_56a2664c.mp3"
+      },
+      {
+        "id": "a_f64d1c5c",
+        "audio": "audio/a_f64d1c5c.mp3"
+      },
+      {
+        "id": "a_0e10bebf",
+        "audio": "audio/a_0e10bebf.mp3"
+      }
+    ],
+    [
+      {
+        "id": "a_cd9b1f64",
+        "audio": "audio/a_cd9b1f64.mp3"
+      },
+      {
+        "id": "a_a1bca700",
+        "audio": "audio/a_a1bca700.mp3"
+      },
+      {
+        "id": "a_6b4361c4",
+        "audio": "audio/a_6b4361c4.mp3"
+      },
+      {
+        "id": "a_c85d890e",
+        "audio": "audio/a_c85d890e.mp3"
+      },
+      {
+        "id": "a_05b4ec32",
+        "audio": "audio/a_05b4ec32.mp3"
+      },
+      {
+        "id": "a_d3e53b71",
+        "audio": "audio/a_d3e53b71.mp3"
+      },
+      {
+        "id": "a_36e066d5",
+        "audio": "audio/a_36e066d5.mp3"
+      },
+      {
+        "id": "a_364c2eda",
+        "audio": "audio/a_364c2eda.mp3"
+      }
+    ],
+    [
+      {
+        "id": "a_82632346",
+        "audio": "audio/a_82632346.mp3"
+      },
+      {
+        "id": "a_c4d4b4a6",
+        "audio": "audio/a_c4d4b4a6.mp3"
+      },
+      {
+        "id": "a_c8086bf5",
+        "audio": "audio/a_c8086bf5.mp3"
+      },
+      {
+        "id": "a_f030f44a",
+        "audio": "audio/a_f030f44a.mp3"
+      },
+      {
+        "id": "a_5ad31e9d",
+        "audio": "audio/a_5ad31e9d.mp3"
+      },
+      {
+        "id": "a_fd7780bc",
+        "audio": "audio/a_fd7780bc.mp3"
+      },
+      {
+        "id": "a_b7fac0a9",
+        "audio": "audio/a_b7fac0a9.mp3"
+      },
+      {
+        "id": "a_f45398ba",
+        "audio": "audio/a_f45398ba.mp3"
+      }
+    ],
+    [
+      {
+        "id": "a_5ff4335c",
+        "audio": "audio/a_5ff4335c.mp3"
+      },
+      {
+        "id": "a_709552b6",
+        "audio": "audio/a_709552b6.mp3"
+      },
+      {
+        "id": "a_b9f7aeb0",
+        "audio": "audio/a_b9f7aeb0.mp3"
+      },
+      {
+        "id": "a_1032b19a",
+        "audio": "audio/a_1032b19a.mp3"
+      },
+      {
+        "id": "a_068a0a9e",
+        "audio": "audio/a_068a0a9e.mp3"
+      },
+      {
+        "id": "a_8e493596",
+        "audio": "audio/a_8e493596.mp3"
+      },
+      {
+        "id": "a_a2911eda",
+        "audio": "audio/a_a2911eda.mp3"
+      },
+      {
+        "id": "a_b7e76d3f",
+        "audio": "audio/a_b7e76d3f.mp3"
+      }
+    ],
+    [
+      {
+        "id": "a_be167832",
+        "audio": "audio/a_be167832.mp3"
+      },
+      {
+        "id": "a_855e54e9",
+        "audio": "audio/a_855e54e9.mp3"
+      },
+      {
+        "id": "a_e031dcce",
+        "audio": "audio/a_e031dcce.mp3"
+      },
+      {
+        "id": "a_2cd60ea7",
+        "audio": "audio/a_2cd60ea7.mp3"
+      },
+      {
+        "id": "a_88f6f8be",
+        "audio": "audio/a_88f6f8be.mp3"
+      },
+      {
+        "id": "a_a4f567b7",
+        "audio": "audio/a_a4f567b7.mp3"
+      },
+      {
+        "id": "a_f2463374",
+        "audio": "audio/a_f2463374.mp3"
+      },
+      {
+        "id": "a_5c7e0bbe",
+        "audio": "audio/a_5c7e0bbe.mp3"
+      }
+    ]
+  ],
+  "track_b": [
+    {
+      "group_id": "b_grp_01",
+      "caption": "A melodic and relaxing classical piece with electronic elements, featuring an acoustic guitar and drums. The song is in the key of C minor, has a fast tempo, and is written in 4/4 time signature. The chord progression includes Cm, Ebm6, Ab, B, and Fm6. Despite its short duration, it manages to create a meditative atmosphere suitable for film.",
+      "key": "C minor",
+      "time_signature": "4/4",
+      "tempo": 154,
+      "instruments": [
+        "Acoustic Guitar",
+        "Drums"
+      ],
+      "clips": [
+        {
+          "id": "b_04a65e06",
+          "audio": "audio/b_04a65e06.mp3"
+        },
+        {
+          "id": "b_69ba395c",
+          "audio": "audio/b_69ba395c.mp3"
+        },
+        {
+          "id": "b_3e190c8e",
+          "audio": "audio/b_3e190c8e.mp3"
+        }
+      ]
+    },
+    {
+      "group_id": "b_grp_02",
+      "caption": "In this short electronic song, an acoustic guitar takes the lead, accompanied by electric guitar, fretless bass, drums, and honky-tonk piano, creating a melodic and slightly dark atmosphere that could fit well in a film soundtrack. The piece is in F major, with a 4/4 time signature and an Allegro tempo of 120 beats per minute, featuring a chord progression of F#7, C#, Ab, C#, and B7.",
+      "key": "F major",
+      "time_signature": "4/4",
+      "tempo": 120,
+      "instruments": [
+        "Acoustic Guitar",
+        "Electric Guitar",
+        "Fretless Bass",
+        "Drums",
+        "Honky-tonk Piano"
+      ],
+      "clips": [
+        {
+          "id": "b_081faf12",
+          "audio": "audio/b_081faf12.mp3"
+        },
+        {
+          "id": "b_da448b78",
+          "audio": "audio/b_da448b78.mp3"
+        },
+        {
+          "id": "b_40768b13",
+          "audio": "audio/b_40768b13.mp3"
+        }
+      ]
+    },
+    {
+      "group_id": "b_grp_03",
+      "caption": "This lengthy pop piece, set in C major with a 4/4 time signature, exudes happiness and motivation through its melodic lines. The piano takes the lead, supported by acoustic guitar, fretless bass, drums, and synth voice. The frequently recurring chord progression of C, G, F6, C, and G forms the harmonic backbone of this Allegro-paced composition, lending it a corporate and Christmas-like feel.",
+      "key": "C major",
+      "time_signature": "4/4",
+      "tempo": 116,
+      "instruments": [
+        "Piano",
+        "Drums",
+        "Acoustic Guitar",
+        "Fretless Bass",
+        "Synth Voice"
+      ],
+      "clips": [
+        {
+          "id": "b_8d06320a",
+          "audio": "audio/b_8d06320a.mp3"
+        },
+        {
+          "id": "b_5bee0474",
+          "audio": "audio/b_5bee0474.mp3"
+        },
+        {
+          "id": "b_dcb6fb3f",
+          "audio": "audio/b_dcb6fb3f.mp3"
+        }
+      ]
+    },
+    {
+      "group_id": "b_grp_04",
+      "caption": "This lengthy pop and electronic composition, set in D minor, exudes a melodic and uplifting atmosphere. The brass section, string ensemble, electric piano, marimba, and acoustic bass come together to create a rich tapestry of sound. With a tempo marked Largo, the piece unfolds at a leisurely pace, allowing the listener to fully immerse in its corporate and motivational vibes, with hints of Christmas cheer. The chord progression of F, Dm, G, and Am7 forms the harmonic backbone, recurring throughout this extended musical journey.",
+      "key": "D minor",
+      "time_signature": "4/4",
+      "tempo": 58,
+      "instruments": [
+        "Brass Section",
+        "String Ensemble",
+        "Electric Piano",
+        "Marimba",
+        "Acoustic Bass"
+      ],
+      "clips": [
+        {
+          "id": "b_65a8b563",
+          "audio": "audio/b_65a8b563.mp3"
+        },
+        {
+          "id": "b_4ab377db",
+          "audio": "audio/b_4ab377db.mp3"
+        },
+        {
+          "id": "b_4047ca88",
+          "audio": "audio/b_4047ca88.mp3"
+        }
+      ]
+    },
+    {
+      "group_id": "b_grp_05",
+      "caption": "A cheerful and inspiring Christmas soundtrack featuring a choir, banjo, acoustic bass, piano, and cello, set in the key of D major with a lively Presto tempo and 4/4 time signature, revolving around the chords A, D, and Bm throughout the song.",
+      "key": "D major",
+      "time_signature": "4/4",
+      "tempo": 166,
+      "instruments": [
+        "Choir Aahs",
+        "Banjo",
+        "Acoustic Bass",
+        "Piano",
+        "Cello"
+      ],
+      "clips": [
+        {
+          "id": "b_57d52470",
+          "audio": "audio/b_57d52470.mp3"
+        },
+        {
+          "id": "b_5afb0d1d",
+          "audio": "audio/b_5afb0d1d.mp3"
+        },
+        {
+          "id": "b_b7e54653",
+          "audio": "audio/b_b7e54653.mp3"
+        }
+      ]
+    },
+    {
+      "group_id": "b_grp_06",
+      "caption": "A cheerful pop song featuring a piano and violin, set in a unique 1/8 time signature. The melody evokes feelings of love and happiness, making it suitable for a film soundtrack. The moderate tempo and key of F major contribute to the song's relaxing atmosphere, with the chords C and F appearing throughout.",
+      "key": "F major",
+      "time_signature": "1/8",
+      "tempo": 120,
+      "instruments": [
+        "Piano",
+        "Violin"
+      ],
+      "clips": [
+        {
+          "id": "b_a2fdb024",
+          "audio": "audio/b_a2fdb024.mp3"
+        },
+        {
+          "id": "b_6a0ffa44",
+          "audio": "audio/b_6a0ffa44.mp3"
+        },
+        {
+          "id": "b_8bfa0e02",
+          "audio": "audio/b_8bfa0e02.mp3"
+        }
+      ]
+    },
+    {
+      "group_id": "b_grp_07",
+      "caption": "A pop song with electronic elements that evokes feelings of inspiration, happiness, and love. Featuring a blend of voice oohs, acoustic guitar, electric bass, harmonica, and drums, the track maintains a moderate tempo in the key of G major, with a unique 1/4 time signature. The chord progression alternates between G and D throughout the song, which has a duration of around 124 seconds.",
+      "key": "G major",
+      "time_signature": "1/4",
+      "tempo": 100,
+      "instruments": [
+        "Voice Oohs",
+        "Acoustic Guitar",
+        "Electric Bass",
+        "Harmonica",
+        "Drums"
+      ],
+      "clips": [
+        {
+          "id": "b_ba499253",
+          "audio": "audio/b_ba499253.mp3"
+        },
+        {
+          "id": "b_d5fa8b36",
+          "audio": "audio/b_d5fa8b36.mp3"
+        },
+        {
+          "id": "b_6e8b590a",
+          "audio": "audio/b_6e8b590a.mp3"
+        }
+      ]
+    },
+    {
+      "group_id": "b_grp_08",
+      "caption": "A melodic pop Christmas song with a touch of jazz, featuring an acoustic guitar lead accompanied by piano, bass, and drums. Set in the key of F major with a 4/4 time signature, it maintains a moderate tempo of 110 beats per minute. The chord progression of F6, Adim, C7, and F lends to the song's festive and joyful atmosphere, creating a relaxing and happy vibe throughout its duration.",
+      "key": "F major",
+      "time_signature": "4/4",
+      "tempo": 110,
+      "instruments": [
+        "Acoustic Guitar",
+        "Piano",
+        "Acoustic Bass",
+        "Drums"
+      ],
+      "clips": [
+        {
+          "id": "b_1c802209",
+          "audio": "audio/b_1c802209.mp3"
+        },
+        {
+          "id": "b_71a291ae",
+          "audio": "audio/b_71a291ae.mp3"
+        },
+        {
+          "id": "b_7efad87c",
+          "audio": "audio/b_7efad87c.mp3"
+        }
+      ]
+    },
+    {
+      "group_id": "b_grp_09",
+      "caption": "A high-energy rock song with punk influences, featuring a blend of acoustic, overdriven, and distorted guitars, propelled by electric bass and drums. Set in the key of A minor and maintaining a brisk 4/4 time signature, the piece is characterized by a recurring chord progression of G, E, and A. The melodies are captivating, evoking a sense of happiness, epic grandeur, and action-packed excitement throughout the song's duration.",
+      "key": "A minor",
+      "time_signature": "4/4",
+      "tempo": 186,
+      "instruments": [
+        "Acoustic Guitar",
+        "Overdriven Guitar",
+        "Distortion Guitar",
+        "Drums",
+        "Electric Bass"
+      ],
+      "clips": [
+        {
+          "id": "b_8967867c",
+          "audio": "audio/b_8967867c.mp3"
+        },
+        {
+          "id": "b_b2d78ef8",
+          "audio": "audio/b_b2d78ef8.mp3"
+        },
+        {
+          "id": "b_87d6861b",
+          "audio": "audio/b_87d6861b.mp3"
+        }
+      ]
+    },
+    {
+      "group_id": "b_grp_10",
+      "caption": "A melodic rock song with a touch of pop, featuring overdriven and clean electric guitars, acoustic guitar, and drums. Set in the key of A major with a 4/4 time signature, it moves at an Allegro tempo. The chord progression of A, F#m, and D adds to its epic and motivational feel.",
+      "key": "A major",
+      "time_signature": "4/4",
+      "tempo": 118,
+      "instruments": [
+        "Overdriven Guitar",
+        "Electric Guitar",
+        "Clean Electric Guitar",
+        "Acoustic Guitar",
+        "Drums"
+      ],
+      "clips": [
+        {
+          "id": "b_01d9e05f",
+          "audio": "audio/b_01d9e05f.mp3"
+        },
+        {
+          "id": "b_b4bed1c7",
+          "audio": "audio/b_b4bed1c7.mp3"
+        },
+        {
+          "id": "b_ef748f63",
+          "audio": "audio/b_ef748f63.mp3"
+        }
+      ]
+    }
+  ],
+  "track_c": [
+    {
+      "pair_id": "c_pair_01",
+      "clips": [
+        {
+          "id": "c_2275cf3a",
+          "audio": "audio/c_2275cf3a.mp3"
+        },
+        {
+          "id": "c_bb4e2fd5",
+          "audio": "audio/c_bb4e2fd5.mp3"
+        }
+      ]
+    },
+    {
+      "pair_id": "c_pair_02",
+      "clips": [
+        {
+          "id": "c_a28f6a86",
+          "audio": "audio/c_a28f6a86.mp3"
+        },
+        {
+          "id": "c_5754a365",
+          "audio": "audio/c_5754a365.mp3"
+        }
+      ]
+    },
+    {
+      "pair_id": "c_pair_03",
+      "clips": [
+        {
+          "id": "c_b136fcf5",
+          "audio": "audio/c_b136fcf5.mp3"
+        },
+        {
+          "id": "c_2742f9a0",
+          "audio": "audio/c_2742f9a0.mp3"
+        }
+      ]
+    },
+    {
+      "pair_id": "c_pair_04",
+      "clips": [
+        {
+          "id": "c_93e3f65a",
+          "audio": "audio/c_93e3f65a.mp3"
+        },
+        {
+          "id": "c_839d4bb7",
+          "audio": "audio/c_839d4bb7.mp3"
+        }
+      ]
+    },
+    {
+      "pair_id": "c_pair_05",
+      "clips": [
+        {
+          "id": "c_2947fe74",
+          "audio": "audio/c_2947fe74.mp3"
+        },
+        {
+          "id": "c_1b6a13b1",
+          "audio": "audio/c_1b6a13b1.mp3"
+        }
+      ]
+    },
+    {
+      "pair_id": "c_pair_06",
+      "clips": [
+        {
+          "id": "c_f01a4044",
+          "audio": "audio/c_f01a4044.mp3"
+        },
+        {
+          "id": "c_c92bb866",
+          "audio": "audio/c_c92bb866.mp3"
+        }
+      ]
+    },
+    {
+      "pair_id": "c_pair_07",
+      "clips": [
+        {
+          "id": "c_892484eb",
+          "audio": "audio/c_892484eb.mp3"
+        },
+        {
+          "id": "c_27e91056",
+          "audio": "audio/c_27e91056.mp3"
+        }
+      ]
+    },
+    {
+      "pair_id": "c_pair_08",
+      "clips": [
+        {
+          "id": "c_70a6ecc2",
+          "audio": "audio/c_70a6ecc2.mp3"
+        },
+        {
+          "id": "c_afa80754",
+          "audio": "audio/c_afa80754.mp3"
+        }
+      ]
+    }
+  ]
+}
