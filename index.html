@@ -1092,6 +1092,91 @@
       min-height: 20px;
     }
 
+    /* Copy-Paste Fallback Modal */
+    .copy-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(24, 30, 38, 0.56);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .copy-modal-backdrop.open { display: flex; }
+    .copy-modal {
+      width: 100%;
+      max-width: 560px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 22px 22px 18px;
+      box-shadow: 0 18px 50px rgba(15, 23, 42, 0.28);
+      animation: modalPop 0.18s ease-out;
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .copy-modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .copy-modal-title {
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+    .copy-modal-close {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .copy-modal-close:hover { color: var(--ink); background: #ebe5d9; }
+    .copy-modal-desc {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 12px;
+    }
+    .copy-modal-cta {
+      width: 100%;
+      padding: 13px 18px;
+      font-size: 15px;
+      margin-bottom: 10px;
+    }
+    .copy-modal-subactions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .copy-modal-subactions .btn {
+      flex: 1 1 130px;
+      padding: 9px 12px;
+      font-size: 13px;
+    }
+    .copy-modal-reason {
+      margin-top: 4px;
+      font-size: 11.5px;
+      color: var(--muted-light);
+      font-family: var(--mono);
+    }
+
     @media (max-width: 740px) {
       .card { padding: 18px 16px; }
       .part-grid, .opt-grid, .cand-grid-4, .pair-grid, .receipt-grid { grid-template-columns: 1fr; }
@@ -1164,6 +1249,7 @@
     const WEB3FORMS_ACCESS_KEY = "e45a85da-15e6-4df5-b37b-1f349e4fe8a6";
     const STORAGE_KEY = "music_eval_2026_state_v2b";
     const MIN_LISTEN_SEC = 5.0;
+    let isUploading = false;
 
     const INST_ZH = {
       "Acoustic Grand Piano": "大钢琴", "Bright Acoustic Piano": "亮音钢琴",
@@ -1310,17 +1396,21 @@
         statClips: "已评音频总数",
         statAudioTime: "有效试听时长",
         statElapsed: "总计用时",
-        uploadingMsg: "⏳ 正在自动上传您的匿名评测记录，请稍候（约 1–2 秒）…",
-        autoUploaded: "✅ 匿名评测结果已成功提交保存！您现在可以直接关闭本页面，无需其他操作，非常感谢！",
-        autoUploadFail: "⚠️ 当前网络未能直连提交接口。请先点「重试自动提交」，或直接点「一键复制」发给研究者：",
-        retryBtn: "🔄 重试自动提交",
-        backupSummary: "（可选）展开查看或下载我的匿名提交 JSON",
+        uploadingMsg: "⏳ 正在尝试自动发送您的匿名评测记录，请稍候…",
+        autoUploaded: "✅ 匿名评测结果已成功自动发送！您也可保留下方复制/下载备份，感谢您的参与！",
+        autoUploadFail: "⚠️ 自动发送未能直连服务器，请直接点击「一键复制结果代码」粘贴发给研究者（全部答案已完整保存，不会丢失）：",
+        retryBtn: "🔄 重新发送",
+        backupSummary: "匿名结果代码（发送 + 复制粘贴双通道备份）",
         copyBtn: "📋 一键复制结果代码",
+        modalTitle: "📋 自动发送未成功 · 请复制结果发给研究者",
+        modalDesc: "您的全部匿名评分已完整保存在本地，不会丢失。请点击下方按钮「一键复制结果代码」，然后直接粘贴发送给研究者即可：",
+        modalCopyBtn: "📋 一键复制结果代码（发给研究者）",
+        modalCloseBtn: "关闭窗口",
         copiedMsg: "✅ 已复制到剪贴板！直接粘贴发给研究者即可，感谢！",
-        copyFallback: "浏览器限制了自动复制，请选中下方文本框手动复制。",
+        copyFallback: "浏览器限制了自动复制，请长按/选中下方文本框手动复制。",
         downloadBtn: "💾 下载结果文件 (.json)",
         downloadedMsg: "✅ 已下载 JSON 结果文件！",
-        rawSummaryLabel: "匿名结果代码（单行紧凑 JSON，不含任何个人隐私）：",
+        rawSummaryLabel: "匿名结果代码（单行紧凑 JSON，点击可全选，不含任何个人隐私）：",
         backReview: "← 返回核对答案"
       },
       en: {
@@ -1427,17 +1517,21 @@
         statClips: "Clips Evaluated",
         statAudioTime: "Audio Listened",
         statElapsed: "Total Elapsed",
-        uploadingMsg: "⏳ Automatically submitting your anonymous responses…",
-        autoUploaded: "✅ Your anonymous ratings have been saved automatically! You may now close this page. Thank you!",
-        autoUploadFail: "⚠️ Automatic submission could not reach the server. Please click Retry or use Copy/Download below:",
-        retryBtn: "🔄 Retry Automatic Submit",
-        backupSummary: "(Optional) View or download a local backup JSON",
-        copyBtn: "📋 Copy Result JSON",
+        uploadingMsg: "⏳ Attempting to send your anonymous responses automatically…",
+        autoUploaded: "✅ Your anonymous ratings have been sent automatically! You can also copy or download a backup below.",
+        autoUploadFail: "⚠️ Automatic send could not reach the server. Please copy and paste the result code below to the researcher (all answers are safely saved):",
+        retryBtn: "🔄 Retry Send",
+        backupSummary: "Anonymous Result Code (Send + Copy-Paste Backup)",
+        copyBtn: "📋 Copy Result Code",
+        modalTitle: "📋 Auto-Send Unavailable · Please Copy & Send",
+        modalDesc: "All your anonymous ratings are safely saved locally. Please click the button below to copy the result code and paste it directly to the researcher:",
+        modalCopyBtn: "📋 Copy Result Code (Send to Researcher)",
+        modalCloseBtn: "Close",
         copiedMsg: "✅ Copied to clipboard! Please paste and send to the organizer.",
-        copyFallback: "Clipboard blocked by browser. Please copy the text box manually.",
+        copyFallback: "Clipboard blocked by browser. Please tap and copy the text box manually.",
         downloadBtn: "💾 Download Result (.json)",
         downloadedMsg: "✅ JSON file downloaded!",
-        rawSummaryLabel: "Anonymous Result JSON (compact, zero personal info):",
+        rawSummaryLabel: "Anonymous Result JSON (compact, tap to select all, zero personal info):",
         backReview: "← Review Answers"
       }
     };
@@ -2512,10 +2606,10 @@
 
           <div id="upload-status">${statusHtml}</div>
 
-          <div id="fallback-panel" style="display:none; margin-top:14px;">
+          <div id="fallback-panel" style="margin-top:14px;">
             <div class="submit-actions">
-              <button type="button" class="btn btn-primary" onclick="retryAutoUpload()">${T.retryBtn}</button>
               <button type="button" class="btn btn-teal" onclick="copyResultJson()">${T.copyBtn}</button>
+              <button type="button" class="btn btn-primary" onclick="retryAutoUpload()">${T.retryBtn}</button>
               <button type="button" class="btn btn-secondary" onclick="downloadResultJson()">${T.downloadBtn}</button>
             </div>
             <div class="status-toast" id="copy-toast"></div>
@@ -2525,17 +2619,23 @@
             </div>
           </div>
 
-          <details id="backup-details" style="margin-top:16px; color:var(--muted); font-size:13px;">
-            <summary style="cursor:pointer; user-select:none;">${T.backupSummary}</summary>
-            <div style="margin-top:10px;">
-              <div class="submit-actions">
-                <button type="button" class="btn btn-secondary" onclick="copyBackupJson()">${T.copyBtn}</button>
-                <button type="button" class="btn btn-secondary" onclick="downloadResultJson()">${T.downloadBtn}</button>
+          <div class="copy-modal-backdrop" id="copy-modal" onclick="if(event.target===this) closeCopyModal()">
+            <div class="copy-modal" role="dialog" aria-modal="true">
+              <div class="copy-modal-head">
+                <div class="copy-modal-title">${T.modalTitle}</div>
+                <button type="button" class="copy-modal-close" aria-label="Close" onclick="closeCopyModal()">&times;</button>
               </div>
-              <div class="status-toast" id="backup-toast"></div>
-              <textarea id="backup-json-box" class="result-area" readonly onclick="this.select()">${escapeHtml(compactJson)}</textarea>
+              <div class="copy-modal-desc">${T.modalDesc}<div class="copy-modal-reason" id="modal-reason"></div></div>
+              <button type="button" class="btn btn-teal copy-modal-cta" id="modal-copy-btn" onclick="copyModalJson()">${T.modalCopyBtn}</button>
+              <div class="status-toast" id="modal-copy-toast" style="margin:0 0 8px;"></div>
+              <textarea id="modal-json-box" class="result-area" style="min-height:115px;" readonly onclick="this.select()">${escapeHtml(compactJson)}</textarea>
+              <div class="copy-modal-subactions">
+                <button type="button" class="btn btn-secondary" onclick="downloadResultJson()">${T.downloadBtn}</button>
+                <button type="button" class="btn btn-primary" onclick="retryAutoUpload()">${T.retryBtn}</button>
+                <button type="button" class="btn btn-secondary" onclick="closeCopyModal()">${T.modalCloseBtn}</button>
+              </div>
             </div>
-          </details>
+          </div>
 
           <div class="nav-bar">
             <button type="button" class="btn btn-secondary" onclick="backToTrackC()">${T.backReview}</button>
@@ -2783,24 +2883,42 @@
       const T = t();
       const box = document.getElementById(boxId);
       const toast = document.getElementById(toastId);
-      if (!box) return;
+      if (!box) return false;
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(box.value);
           if (toast) toast.textContent = T.copiedMsg;
-          return;
+          return true;
         }
       } catch (e) {}
       try {
-        box.focus(); box.select();
+        box.focus();
+        box.select();
+        if (box.setSelectionRange) box.setSelectionRange(0, box.value.length);
         const ok = document.execCommand("copy");
         if (toast) toast.textContent = ok ? T.copiedMsg : T.copyFallback;
+        return !!ok;
       } catch (e) {
         if (toast) toast.textContent = T.copyFallback;
+        return false;
       }
     }
     window.copyResultJson = () => copyFromBox("result-json-box", "copy-toast");
-    window.copyBackupJson = () => copyFromBox("backup-json-box", "backup-toast");
+    window.copyModalJson = () => copyFromBox("modal-json-box", "modal-copy-toast");
+    window.openCopyModal = function(reasonText) {
+      const modal = document.getElementById("copy-modal");
+      const rEl = document.getElementById("modal-reason");
+      if (rEl) rEl.textContent = reasonText ? `(${reasonText})` : "";
+      if (modal) {
+        modal.classList.add("open");
+        const box = document.getElementById("modal-json-box");
+        if (box) setTimeout(() => { try { box.focus(); box.select(); } catch (e) {} }, 60);
+      }
+    };
+    window.closeCopyModal = function() {
+      const modal = document.getElementById("copy-modal");
+      if (modal) modal.classList.remove("open");
+    };
 
     window.downloadResultJson = function() {
       const T = t();
@@ -2815,70 +2933,80 @@
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       const t1 = document.getElementById("copy-toast");
-      const t2 = document.getElementById("backup-toast");
+      const t2 = document.getElementById("modal-copy-toast");
       if (t1) t1.textContent = T.downloadedMsg;
       if (t2) t2.textContent = T.downloadedMsg;
     };
 
     window.retryAutoUpload = function() {
+      if (isUploading) return;
       STATE.uploaded = false;
+      window.closeCopyModal();
       const statusEl = document.getElementById("upload-status");
-      const fbEl = document.getElementById("fallback-panel");
       if (statusEl) statusEl.innerHTML = `<div class="notice-box" style="font-size:14.5px; font-weight:600; padding:14px;">${t().uploadingMsg}</div>`;
-      if (fbEl) fbEl.style.display = "none";
       maybeAutoUpload();
     };
 
-    async function maybeAutoUpload() {
-      if (!SUBMIT_ENDPOINT || !WEB3FORMS_ACCESS_KEY) {
-        const fbEl = document.getElementById("fallback-panel");
-        if (fbEl) fbEl.style.display = "block";
-        return;
+    async function fetchWithTimeout(url, options, timeoutMs = 10000) {
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+      try {
+        return await fetch(url, ctrl ? { ...options, signal: ctrl.signal } : options);
+      } finally {
+        if (timer) clearTimeout(timer);
       }
-      if (STATE.uploaded) return;
+    }
+
+    async function maybeAutoUpload() {
+      if (STATE.uploaded || isUploading) return;
       const statusEl = document.getElementById("upload-status");
-      const fbEl = document.getElementById("fallback-panel");
-      const bkEl = document.getElementById("backup-details");
       const T = t();
       const payload = buildPayload();
-      const bodyObj = {
-        access_key: WEB3FORMS_ACCESS_KEY,
-        subject: `[Music Eval 2026 v2] ${payload.submission_id} (${payload.participant.music_years}, ${payload.participant.device})`,
-        from_name: "Music Listening Study 2026 v2",
-        submission_id: payload.submission_id,
-        schema_version: "2.0",
-        participant_tag: payload.participant.tag || "(anonymous)",
-        music_years: payload.participant.music_years,
-        device: payload.participant.device,
-        duration_sec: payload.duration_sec,
-        payload_json: JSON.stringify(payload)
-      };
+      const compactPayload = JSON.stringify(payload);
+      isUploading = true;
+      let lastReason = "";
 
-      for (let attempt = 1; attempt <= 3; attempt++) {
-        try {
-          const res = await fetch(SUBMIT_ENDPOINT, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "Accept": "application/json" },
-            body: JSON.stringify(bodyObj)
-          });
-          const data = await res.json().catch(() => ({}));
-          if (res.ok && data && data.success) {
-            STATE.uploaded = true;
-            saveState();
-            if (statusEl) {
-              statusEl.innerHTML = `<div class="notice-box teal" style="font-size:15px; font-weight:700; padding:16px;">${T.autoUploaded}</div>`;
+      try {
+        if (SUBMIT_ENDPOINT && WEB3FORMS_ACCESS_KEY) {
+          try {
+            const fd = new FormData();
+            fd.append("access_key", WEB3FORMS_ACCESS_KEY);
+            fd.append("subject", `[Music Eval 2026 v2] ${payload.submission_id} (${payload.participant.music_years}, ${payload.participant.device})`);
+            fd.append("from_name", "Music Listening Study 2026 v2");
+            fd.append("submission_id", payload.submission_id);
+            fd.append("schema_version", "2.0");
+            fd.append("participant_tag", payload.participant.tag || "(anonymous)");
+            fd.append("music_years", payload.participant.music_years);
+            fd.append("device", payload.participant.device);
+            fd.append("duration_sec", String(payload.duration_sec));
+            fd.append("payload_json", compactPayload);
+
+            const res = await fetchWithTimeout(SUBMIT_ENDPOINT, {
+              method: "POST",
+              body: fd
+            }, 10000);
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data && data.success) {
+              STATE.uploaded = true;
+              saveState();
+              if (statusEl) {
+                statusEl.innerHTML = `<div class="notice-box teal" style="font-size:15px; font-weight:700; padding:16px;">${T.autoUploaded}</div>`;
+              }
+              return;
             }
-            if (fbEl) fbEl.style.display = "none";
-            if (bkEl) bkEl.style.display = "block";
-            return;
+            lastReason = `HTTP ${res.status}${data && data.message ? ": " + data.message : ""}`;
+          } catch (e) {
+            lastReason = e && e.name === "AbortError" ? "请求超时 / Timeout" : "网络未能直连 / Network unavailable";
           }
-        } catch (e) {}
-        if (attempt < 3) await new Promise(r => setTimeout(r, 1400));
-      }
+        } else {
+          lastReason = "未配置自动发送接口";
+        }
 
-      if (statusEl) statusEl.innerHTML = `<div class="notice-box terra">${T.autoUploadFail}</div>`;
-      if (fbEl) fbEl.style.display = "block";
-      if (bkEl) bkEl.style.display = "none";
+        if (statusEl) statusEl.innerHTML = `<div class="notice-box terra">${T.autoUploadFail}</div>`;
+        window.openCopyModal(lastReason);
+      } finally {
+        isUploading = false;
+      }
     }
 
     document.getElementById("btn-lang").addEventListener("click", () => {
