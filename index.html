@@ -137,6 +137,65 @@
     }
     .pill-btn:hover { border-color: var(--navy); color: var(--navy); background: var(--navy-soft); }
     .pill-btn.danger:hover { border-color: var(--terra); color: var(--terra); background: var(--terra-soft); }
+    .pill-btn.teal-pill { border-color: var(--teal-bd); color: var(--teal); background: var(--teal-soft); }
+    .pill-btn.teal-pill:hover { border-color: var(--teal); background: var(--teal); color: #fff; }
+
+    /* Pack Download Dropdown */
+    .pack-wrap { position: relative; }
+    .pack-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 7px);
+      width: 286px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 13px;
+      box-shadow: 0 10px 30px rgba(24, 32, 44, 0.14);
+      padding: 8px;
+      z-index: 60;
+    }
+    .pack-menu.open { display: block; animation: fadeUp 0.14s ease; }
+    .pack-item {
+      width: 100%;
+      display: block;
+      text-align: left;
+      text-decoration: none;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 9px;
+      padding: 9px 11px;
+      cursor: pointer;
+      color: var(--ink);
+      transition: all 0.14s ease;
+      font-family: var(--sans);
+    }
+    .pack-item:hover:not(:disabled) { background: var(--surface-soft); border-color: var(--border); }
+    .pack-item:disabled { opacity: 0.5; cursor: not-allowed; }
+    .pack-item .pt { font-size: 13px; font-weight: 700; color: var(--ink); display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .pack-item .ps { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+    .pack-tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--teal-soft);
+      color: var(--teal);
+      flex-shrink: 0;
+    }
+    .pack-progress {
+      display: none;
+      margin: 6px 6px 2px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--navy-soft);
+      border: 1px solid var(--navy-bd);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--navy);
+    }
+    .pack-progress.show { display: block; }
 
     /* Stage Stepper + Progress Bar */
     .progress-wrap {
@@ -1063,6 +1122,24 @@
         </div>
       </div>
       <div class="top-actions">
+        <div class="pack-wrap" id="pack-wrap">
+          <button class="pill-btn teal-pill" id="btn-pack" type="button" onclick="togglePackMenu(event)">📦 整包下载</button>
+          <div class="pack-menu" id="pack-menu">
+            <a class="pack-item" href="midi_pack.zip" download="music_eval_2026_midi_124.zip" onclick="closePackMenu()">
+              <div class="pt"><span id="pm-midi-t">全部 124 首 MIDI 整包</span><span class="pack-tag">~0.1 MB</span></div>
+              <div class="ps" id="pm-midi-s">按 Track A/B/C 分目录打包，含提示词清单（秒下）</div>
+            </a>
+            <button type="button" class="pack-item" id="pm-btn-session" onclick="downloadZipBundle('session')">
+              <div class="pt"><span id="pm-sess-t">当前抽题音频 + MIDI 包</span><span class="pack-tag">~12 MB</span></div>
+              <div class="ps" id="pm-sess-s">导出您本轮抽到的 35 首 MP3 与对应 MIDI</div>
+            </button>
+            <button type="button" class="pack-item" id="pm-btn-full" onclick="downloadZipBundle('all')">
+              <div class="pt"><span id="pm-all-t">完整 124 首音频 + MIDI 整包</span><span class="pack-tag">~43 MB</span></div>
+              <div class="ps" id="pm-all-s">打包全部 124 首 MP3、124 首 MIDI 与清单文件</div>
+            </button>
+            <div class="pack-progress" id="pack-progress"></div>
+          </div>
+        </div>
         <button class="pill-btn" id="btn-lang" type="button">English</button>
         <button class="pill-btn danger" id="btn-reset" type="button">重置</button>
       </div>
@@ -1132,6 +1209,17 @@
       zh: {
         brandTitle: "多轨音乐生成双盲听感评测",
         brandSub: "Studio Double-Blind Listening Study · v2",
+        packBtn: "📦 整包下载",
+        pmMidiT: "全部 124 首 MIDI 整包",
+        pmMidiS: "按 Track A/B/C 分目录打包，含提示词清单（秒下）",
+        pmSessT: "当前抽题音频 + MIDI 包",
+        pmSessS: "导出您本轮抽到的 35 首 MP3 与对应 MIDI",
+        pmAllT: "完整 124 首音频 + MIDI 整包",
+        pmAllS: "打包全部 124 首 MP3、124 首 MIDI 与清单文件",
+        packWorking: (d, tot) => `正在打包下载 ${d}/${tot} 个文件…`,
+        packBuilding: "正在封装 ZIP 文件…",
+        packDone: (n) => `✓ 已开始下载整包（共 ${n} 个文件）`,
+        packErr: "打包失败，请稍后重试或先下载 MIDI 整包。",
         resetBtn: "重置",
         resetConfirm: "确定清空当前作答并重新随机抽题吗？",
         eyebrow: "ACADEMIC LISTENING EVALUATION · DOUBLE-BLIND",
@@ -1238,6 +1326,17 @@
       en: {
         brandTitle: "Symbolic Music Listening Study",
         brandSub: "Studio Double-Blind Listening Evaluation · v2",
+        packBtn: "📦 Download Pack",
+        pmMidiT: "All 124 MIDI Pack (.zip)",
+        pmMidiS: "Grouped by Track A/B/C with prompts (instant)",
+        pmSessT: "Current Session MP3 + MIDI",
+        pmSessS: "Export your assigned 35 clips (MP3 + MIDI)",
+        pmAllT: "Full 124-Clip MP3 + MIDI Pack",
+        pmAllS: "Bundle all 124 MP3s, 124 MIDIs, and manifest",
+        packWorking: (d, tot) => `Fetching ${d}/${tot} files…`,
+        packBuilding: "Building ZIP archive…",
+        packDone: (n) => `✓ Download started (${n} files)`,
+        packErr: "Bundle failed. Please retry or use the instant MIDI pack.",
         resetBtn: "Reset",
         resetConfirm: "Clear all saved answers and start a fresh randomized session?",
         eyebrow: "ACADEMIC LISTENING EVALUATION · DOUBLE-BLIND",
@@ -1482,6 +1581,13 @@
       const T = t();
       document.getElementById("ui-brand-title").textContent = T.brandTitle;
       document.getElementById("ui-brand-sub").textContent = T.brandSub;
+      document.getElementById("btn-pack").textContent = T.packBtn;
+      document.getElementById("pm-midi-t").textContent = T.pmMidiT;
+      document.getElementById("pm-midi-s").textContent = T.pmMidiS;
+      document.getElementById("pm-sess-t").textContent = T.pmSessT;
+      document.getElementById("pm-sess-s").textContent = T.pmSessS;
+      document.getElementById("pm-all-t").textContent = T.pmAllT;
+      document.getElementById("pm-all-s").textContent = T.pmAllS;
       document.getElementById("btn-reset").textContent = T.resetBtn;
       document.getElementById("btn-lang").textContent = STATE.lang === "zh" ? "English" : "中文";
 
@@ -1505,6 +1611,187 @@
         document.getElementById("stage-crumbs").innerHTML = crumbsHtml;
       }
     }
+
+    // ==================== ZERO-DEPENDENCY CLIENT-SIDE ZIP PACKAGER ====================
+    const CRC32_TABLE = (() => {
+      const tbl = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        tbl[i] = c >>> 0;
+      }
+      return tbl;
+    })();
+
+    function crc32Bytes(u8) {
+      let c = 0xFFFFFFFF;
+      for (let i = 0; i < u8.length; i++) c = CRC32_TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+      return (c ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function buildStoreZipBlob(files) {
+      // files: Array<{ name: string, data: Uint8Array }>
+      const enc = new TextEncoder();
+      const parts = [];
+      const cdParts = [];
+      let offset = 0;
+      for (const f of files) {
+        const nameBytes = enc.encode(f.name);
+        const data = f.data;
+        const crc = crc32Bytes(data);
+        const sz = data.byteLength;
+
+        const lh = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(lh.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint16(10, 0, true);
+        lv.setUint16(12, 0, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, sz, true);
+        lv.setUint32(22, sz, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        lh.set(nameBytes, 30);
+        parts.push(lh, data);
+
+        const cd = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(cd.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, 0, true);
+        cv.setUint16(14, 0, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, sz, true);
+        cv.setUint32(24, sz, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        cd.set(nameBytes, 46);
+        cdParts.push(cd);
+
+        offset += lh.byteLength + sz;
+      }
+      let cdSize = 0;
+      for (const cd of cdParts) cdSize += cd.byteLength;
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, files.length, true);
+      ev.setUint16(10, files.length, true);
+      ev.setUint32(12, cdSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+      return new Blob([...parts, ...cdParts, eocd], { type: "application/zip" });
+    }
+
+    let PACK_BUSY = false;
+    window.togglePackMenu = function(ev) {
+      if (ev) ev.stopPropagation();
+      const menu = document.getElementById("pack-menu");
+      if (menu) menu.classList.toggle("open");
+    };
+    window.closePackMenu = function() {
+      const menu = document.getElementById("pack-menu");
+      if (menu) menu.classList.remove("open");
+    };
+    document.addEventListener("click", (ev) => {
+      const wrap = document.getElementById("pack-wrap");
+      if (wrap && !wrap.contains(ev.target)) closePackMenu();
+    });
+
+    window.downloadZipBundle = async function(mode) {
+      if (PACK_BUSY || !MANIFEST) return;
+      PACK_BUSY = true;
+      const T = t();
+      const prog = document.getElementById("pack-progress");
+      const b1 = document.getElementById("pm-btn-session");
+      const b2 = document.getElementById("pm-btn-full");
+      if (b1) b1.disabled = true;
+      if (b2) b2.disabled = true;
+      if (prog) { prog.className = "pack-progress show"; prog.textContent = T.packWorking(0, 1); }
+
+      try {
+        const items = []; // { zipPath, url }
+        const addClip = (folder, c) => {
+          const midiUrl = c.midi || c.audio.replace(/^audio\//, "midi/").replace(/\.mp3$/i, ".mid");
+          items.push({ zipPath: `${folder}/${c.id}.mp3`, url: c.audio });
+          items.push({ zipPath: `${folder}/${c.id}.mid`, url: midiUrl });
+        };
+
+        let metaObj = {};
+        if (mode === "session") {
+          const asn = STATE.assignment || buildFreshAssignment(MANIFEST);
+          asn.trackA.forEach(c => addClip("TrackA", c));
+          asn.trackB.forEach(g => g.clips.forEach(c => addClip(`TrackB/${g.group_id}`, c)));
+          asn.trackC.forEach(p => p.clips.forEach(c => addClip(`TrackC/${p.pair_id}`, c)));
+          metaObj = {
+            scope: "session_assigned",
+            track_a: asn.trackA.map(c => c.id),
+            track_b: asn.trackB.map(g => ({ group_id: g.group_id, caption: g.caption, caption_zh: g.caption_zh, key: g.key, tempo: g.tempo, time_signature: g.time_signature, instruments: g.instruments, clip_ids: g.clips.map(c => c.id) })),
+            track_c: asn.trackC.map(p => ({ pair_id: p.pair_id, clip_ids: p.clips.map(c => c.id) }))
+          };
+        } else {
+          MANIFEST.track_a_buckets.forEach(b => b.forEach(c => addClip("TrackA", c)));
+          MANIFEST.track_b.forEach(g => g.clips.forEach(c => addClip(`TrackB/${g.group_id}`, c)));
+          MANIFEST.track_c.forEach(p => p.clips.forEach(c => addClip(`TrackC/${p.pair_id}`, c)));
+          metaObj = {
+            scope: "full_124_pool",
+            version: MANIFEST.version,
+            track_a: MANIFEST.track_a_buckets.flat().map(c => c.id),
+            track_b: MANIFEST.track_b.map(g => ({ group_id: g.group_id, caption: g.caption, caption_zh: g.caption_zh, key: g.key, tempo: g.tempo, time_signature: g.time_signature, instruments: g.instruments, clip_ids: g.clips.map(c => c.id) })),
+            track_c: MANIFEST.track_c.map(p => ({ pair_id: p.pair_id, clip_ids: p.clips.map(c => c.id) }))
+          };
+        }
+
+        const total = items.length;
+        let done = 0;
+        const files = [{ name: "prompts_and_ids.json", data: new TextEncoder().encode(JSON.stringify(metaObj, null, 2)) }];
+        let cursor = 0;
+        const workers = Array.from({ length: 8 }, async () => {
+          while (cursor < items.length) {
+            const idx = cursor++;
+            const it = items[idx];
+            const res = await fetch(it.url);
+            if (!res.ok) throw new Error(`HTTP ${res.status} on ${it.url}`);
+            const buf = new Uint8Array(await res.arrayBuffer());
+            files.push({ name: it.zipPath, data: buf });
+            done++;
+            if (prog && (done % 4 === 0 || done === total)) prog.textContent = T.packWorking(done, total);
+          }
+        });
+        await Promise.all(workers);
+
+        if (prog) prog.textContent = T.packBuilding;
+        const blob = buildStoreZipBlob(files);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = mode === "session" ? "music_eval_2026_session_pack.zip" : "music_eval_2026_full_124_pack.zip";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        if (prog) prog.textContent = T.packDone(files.length);
+      } catch (e) {
+        if (prog) prog.textContent = T.packErr;
+      } finally {
+        PACK_BUSY = false;
+        if (b1) b1.disabled = false;
+        if (b2) b2.disabled = false;
+      }
+    };
 
     // ==================== CALIBRATION CHIME (Web Audio API) ====================
     window.playCalibChime = function() {
