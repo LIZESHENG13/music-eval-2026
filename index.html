@@ -593,10 +593,48 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 4px;
+      gap: 8px;
+      margin-top: 5px;
       font-family: var(--mono);
       font-size: 11px;
       color: var(--muted);
+      flex-wrap: wrap;
+    }
+    .wave-time-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .wave-export-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .export-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      text-decoration: none;
+      line-height: 1.35;
+      transition: all 0.14s ease;
+    }
+    .export-link:hover {
+      border-color: var(--navy);
+      color: var(--navy);
+      background: var(--navy-soft);
+    }
+    .export-link.midi:hover {
+      border-color: var(--teal);
+      color: var(--teal);
+      background: var(--teal-soft);
     }
 
     /* Compact variant for Track B 2x2 grid */
@@ -1138,6 +1176,10 @@
         stageC: "第三部分 · 给定低音的和声编配 A/B",
         stageDone: "评测完成 · 提交结果",
         clipLabel: "匿名管弦片段",
+        dlAudio: "导出 MP3",
+        dlMidi: "导出 MIDI",
+        dlAudioShort: "MP3",
+        dlMidiShort: "MIDI",
         listenedOk: "✓ 已试听",
         listenedWait: (s) => `需试听 ≥5s (${s.toFixed(1)}s)`,
         scaleLabels: ["很差", "较差", "一般", "较好", "极佳"],
@@ -1240,6 +1282,10 @@
         stageC: "Part 3 · Bass Harmonization Sync A/B",
         stageDone: "Complete · Submit Results",
         clipLabel: "Anonymous Clip",
+        dlAudio: "Export MP3",
+        dlMidi: "Export MIDI",
+        dlAudioShort: "MP3",
+        dlMidiShort: "MIDI",
         listenedOk: "✓ Listened",
         listenedWait: (s) => `Listen ≥5s (${s.toFixed(1)}s)`,
         scaleLabels: ["Very Poor", "Poor", "Fair", "Good", "Excellent"],
@@ -1739,6 +1785,7 @@
       // Downsample slightly on compact 2x2 cards for crispness
       const peaks = compact ? rawPeaks.filter((_, i) => i % 2 === 0 || rawPeaks.length <= 40) : rawPeaks;
       const dur = clip.duration || 22.0;
+      const midiSrc = clip.midi || clip.audio.replace(/^audio\//, "midi/").replace(/\.mp3$/i, ".mid");
 
       return `
         <div class="wave-player ${compact ? "compact" : ""}" data-cid="${clip.id}" data-src="${clip.audio}" data-dur="${dur}">
@@ -1759,8 +1806,15 @@
                 ${peaks.map(p => `<div class="wave-bar" style="height:${Math.max(12, Math.min(100, p))}%"></div>`).join("")}
               </div>
               <div class="wave-meta">
-                <span data-time-cur>00:00</span>
-                <span data-time-dur>${fmtTime(dur)}</span>
+                <span class="wave-time-group">
+                  <span data-time-cur>00:00</span>
+                  <span>/</span>
+                  <span data-time-dur>${fmtTime(dur)}</span>
+                </span>
+                <span class="wave-export-group">
+                  <a class="export-link" href="${clip.audio}" download="${clip.id}.mp3" title="${T.dlAudio}">↓ ${compact ? T.dlAudioShort : T.dlAudio}</a>
+                  <a class="export-link midi" href="${midiSrc}" download="${clip.id}.mid" title="${T.dlMidi}">↓ ${compact ? T.dlMidiShort : T.dlMidi}</a>
+                </span>
               </div>
             </div>
           </div>
