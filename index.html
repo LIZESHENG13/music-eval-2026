@@ -3,24 +3,45 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>多轨音乐生成主观听感评测 · Music Listening Evaluation</title>
+  <title>多轨音乐生成双盲听感评测 · Double-Blind Music Listening Study</title>
   <style>
     :root {
-      --bg: #f6f7f9;
+      --bg: #f9f7f2;
+      --bg-tint: #f2ede3;
       --surface: #ffffff;
-      --surface-soft: #f0f3f7;
-      --border: #dce2ea;
-      --text: #1a2330;
-      --muted: #5a6778;
-      --primary: #2c5270;
-      --primary-hover: #214058;
-      --primary-soft: #ebf1f6;
-      --teal: #176352;
-      --teal-soft: #e7f4f0;
-      --terra: #ad4e30;
-      --terra-soft: #fbefe9;
-      --radius: 12px;
-      --shadow: 0 2px 10px rgba(20, 34, 51, 0.06);
+      --surface-soft: #f6f3ec;
+      --border: #e4ddd0;
+      --border-strong: #cfc5b3;
+      --ink: #18202c;
+      --muted: #586577;
+      --muted-light: #7c8797;
+
+      --navy: #244a6b;
+      --navy-hover: #1a3852;
+      --navy-soft: #edf3f8;
+      --navy-bd: #bfd3e4;
+
+      --teal: #166353;
+      --teal-hover: #104d40;
+      --teal-soft: #e8f5f1;
+      --teal-bd: #aed9cb;
+
+      --gold: #a97015;
+      --gold-soft: #fcf4e1;
+      --gold-bd: #e5cb94;
+
+      --terra: #b14b32;
+      --terra-soft: #fdefea;
+      --terra-bd: #e9bfb3;
+
+      --serif: "Iowan Old Style", "Palatino Linotype", "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 1px 2px rgba(24, 32, 44, 0.04), 0 4px 12px rgba(24, 32, 44, 0.03);
+      --shadow-md: 0 2px 6px rgba(24, 32, 44, 0.05), 0 14px 32px rgba(24, 32, 44, 0.05);
     }
 
     * { box-sizing: border-box; }
@@ -28,25 +49,37 @@
       margin: 0;
       padding: 0;
       background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
-        "Microsoft YaHei", "Noto Sans SC", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      line-height: 1.55;
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.58;
       -webkit-font-smoothing: antialiased;
     }
 
+    /* Subtle radial studio glow at page top */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 360px;
+      background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(22, 99, 83, 0.065), transparent 72%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Sticky Top Chrome */
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 30;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
+      z-index: 40;
+      background: rgba(249, 247, 242, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
     }
     .topbar-inner {
-      max-width: 860px;
+      max-width: 960px;
       margin: 0 auto;
-      padding: 12px 16px;
+      padding: 11px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -55,25 +88,27 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
       min-width: 0;
     }
-    .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      background: var(--primary);
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--teal) 100%);
       color: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
       flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(22, 99, 83, 0.22);
     }
     .brand-title {
-      font-size: 15px;
+      font-family: var(--serif);
+      font-size: 16.5px;
       font-weight: 700;
-      color: var(--text);
+      letter-spacing: 0.01em;
+      color: var(--ink);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -81,6 +116,7 @@
     .brand-sub {
       font-size: 11.5px;
       color: var(--muted);
+      letter-spacing: 0.02em;
     }
     .top-actions {
       display: flex;
@@ -89,76 +125,132 @@
       flex-shrink: 0;
     }
     .pill-btn {
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       background: var(--surface);
-      color: var(--text);
+      color: var(--ink);
       border-radius: 999px;
-      padding: 5px 11px;
+      padding: 5px 12px;
       font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.16s ease;
     }
-    .pill-btn:hover { border-color: var(--primary); color: var(--primary); }
-    .pill-btn.danger:hover { border-color: var(--terra); color: var(--terra); }
+    .pill-btn:hover { border-color: var(--navy); color: var(--navy); background: var(--navy-soft); }
+    .pill-btn.danger:hover { border-color: var(--terra); color: var(--terra); background: var(--terra-soft); }
 
+    /* Stage Stepper + Progress Bar */
     .progress-wrap {
-      max-width: 860px;
+      max-width: 960px;
       margin: 0 auto;
-      padding: 0 16px 10px;
+      padding: 0 18px 11px;
     }
-    .progress-meta {
+    .stage-crumbs {
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      font-size: 12px;
+      gap: 8px;
+      margin-bottom: 7px;
+      flex-wrap: wrap;
+    }
+    .crumbs-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .crumb {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
       color: var(--muted);
-      margin-bottom: 5px;
+      background: transparent;
+      border: 1px solid transparent;
+    }
+    .crumb.active {
+      color: var(--navy);
+      background: var(--navy-soft);
+      border-color: var(--navy-bd);
+    }
+    .crumb.done {
+      color: var(--teal);
+      background: var(--teal-soft);
+      border-color: var(--teal-bd);
+    }
+    .progress-pct {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
     }
     .progress-track {
-      height: 6px;
-      background: #e5eaf0;
+      height: 5px;
+      background: #e6e0d4;
       border-radius: 999px;
       overflow: hidden;
     }
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--primary), var(--teal));
+      background: linear-gradient(90deg, var(--navy), var(--teal));
       border-radius: 999px;
-      transition: width 0.25s ease;
+      transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
+    /* Main Container */
     .container {
-      max-width: 860px;
-      margin: 20px auto 48px;
-      padding: 0 16px;
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      margin: 22px auto 56px;
+      padding: 0 18px;
     }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 22px;
-      margin-bottom: 16px;
+      box-shadow: var(--shadow-md);
+      padding: 26px 28px;
+      margin-bottom: 18px;
+      animation: fadeUp 0.22s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--teal);
+      background: var(--teal-soft);
+      border: 1px solid var(--teal-bd);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
     }
 
     h1 {
-      margin: 0 0 8px;
-      font-size: 22px;
-      line-height: 1.3;
-      color: var(--text);
+      font-family: var(--serif);
+      margin: 0 0 10px;
+      font-size: clamp(22px, 3.2vw, 29px);
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+      color: var(--ink);
     }
     h2 {
+      font-family: var(--serif);
       margin: 0 0 6px;
-      font-size: 18px;
-      line-height: 1.35;
-      color: var(--text);
-    }
-    h3 {
-      margin: 0 0 8px;
-      font-size: 15px;
-      color: var(--text);
+      font-size: 20px;
+      line-height: 1.3;
+      color: var(--ink);
     }
     p {
       margin: 0 0 12px;
@@ -170,99 +262,139 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin: 12px 0 16px;
+      margin: 14px 0 18px;
     }
     .badge {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 4px 10px;
+      padding: 4px 11px;
       border-radius: 999px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
-      background: var(--primary-soft);
-      color: var(--primary);
+      background: var(--navy-soft);
+      border: 1px solid var(--navy-bd);
+      color: var(--navy);
     }
-    .badge.teal { background: var(--teal-soft); color: var(--teal); }
-    .badge.terra { background: var(--terra-soft); color: var(--terra); }
+    .badge.teal { background: var(--teal-soft); border-color: var(--teal-bd); color: var(--teal); }
+    .badge.gold { background: var(--gold-soft); border-color: var(--gold-bd); color: var(--gold); }
+    .badge.terra { background: var(--terra-soft); border-color: var(--terra-bd); color: var(--terra); }
 
     .notice-box {
       background: var(--surface-soft);
-      border-left: 4px solid var(--primary);
-      border-radius: 8px;
-      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--navy);
+      border-radius: var(--radius-sm);
+      padding: 13px 15px;
       margin: 12px 0 16px;
       font-size: 13.5px;
-      color: var(--text);
+      color: var(--ink);
     }
-    .notice-box.teal {
-      background: var(--teal-soft);
-      border-left-color: var(--teal);
-    }
-    .notice-box.terra {
-      background: var(--terra-soft);
-      border-left-color: var(--terra);
-    }
+    .notice-box.teal { background: var(--teal-soft); border-color: var(--teal-bd); border-left-color: var(--teal); }
+    .notice-box.terra { background: var(--terra-soft); border-color: var(--terra-bd); border-left-color: var(--terra); }
+    .notice-box.gold { background: var(--gold-soft); border-color: var(--gold-bd); border-left-color: var(--gold); }
 
+    /* Welcome 3-part cards */
     .part-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin: 14px 0 18px;
+      gap: 12px;
+      margin: 16px 0 20px;
     }
     .part-box {
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      background: #fafbfd;
+      border-radius: 12px;
+      padding: 14px 15px;
+      background: linear-gradient(180deg, #fcfbf8 0%, #f7f4ec 100%);
+      position: relative;
     }
-    .part-box .tag {
-      font-size: 11.5px;
+    .part-box .num-tag {
+      font-family: var(--mono);
+      font-size: 11px;
       font-weight: 700;
-      color: var(--primary);
+      color: var(--teal);
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
     }
     .part-box .name {
-      font-size: 14px;
+      font-size: 14.5px;
       font-weight: 700;
-      margin: 3px 0;
+      margin: 4px 0 5px;
+      color: var(--ink);
     }
     .part-box .desc {
       font-size: 12.5px;
       color: var(--muted);
+      line-height: 1.5;
     }
 
-    .form-group { margin-bottom: 16px; }
+    /* Audio Calibration Banner */
+    .calib-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 15px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, var(--navy-soft), var(--teal-soft));
+      border: 1px solid var(--navy-bd);
+      margin-bottom: 20px;
+    }
+    .calib-info {
+      font-size: 13px;
+      color: var(--ink);
+    }
+    .calib-info b { color: var(--navy); }
+    .calib-btn {
+      border: 1px solid var(--navy);
+      background: var(--surface);
+      color: var(--navy);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .calib-btn:hover { background: var(--navy); color: #fff; }
+    .calib-btn.ok { border-color: var(--teal); color: var(--teal); background: #fff; }
+
+    /* Form Controls */
+    .form-group { margin-bottom: 18px; }
     .form-label {
       display: block;
       font-size: 13.5px;
       font-weight: 700;
-      margin-bottom: 8px;
-      color: var(--text);
+      margin-bottom: 9px;
+      color: var(--ink);
     }
     .opt-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
+      gap: 9px;
     }
     .opt-card {
       border: 1.5px solid var(--border);
-      border-radius: 10px;
-      padding: 11px 12px;
+      border-radius: 11px;
+      padding: 12px 14px;
       cursor: pointer;
       background: var(--surface);
       transition: all 0.15s ease;
       font-size: 13.5px;
-      font-weight: 600;
-      color: var(--text);
+      font-weight: 700;
+      color: var(--ink);
       text-align: left;
     }
-    .opt-card:hover { border-color: var(--primary); }
+    .opt-card:hover { border-color: var(--navy); background: #fbfcfe; }
     .opt-card.selected {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-      color: var(--primary);
+      border-color: var(--navy);
+      background: var(--navy-soft);
+      color: var(--navy);
+      box-shadow: 0 0 0 2px rgba(36, 74, 107, 0.10);
     }
     .opt-card small {
       display: block;
@@ -271,19 +403,20 @@
       color: var(--muted);
       margin-top: 2px;
     }
-
     .text-input {
       width: 100%;
-      padding: 10px 12px;
+      padding: 11px 13px;
       border: 1.5px solid var(--border);
-      border-radius: 9px;
+      border-radius: 10px;
       font-size: 14px;
       outline: none;
-      color: var(--text);
+      color: var(--ink);
+      background: #fff;
+      transition: border-color 0.15s;
     }
-    .text-input:focus { border-color: var(--primary); }
+    .text-input:focus { border-color: var(--navy); }
 
-    /* Step pills */
+    /* Step Pills */
     .step-pills {
       display: flex;
       flex-wrap: wrap;
@@ -292,99 +425,226 @@
     }
     .step-pill {
       min-width: 34px;
-      height: 32px;
+      height: 31px;
       padding: 0 9px;
       border-radius: 8px;
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: var(--surface-soft);
       color: var(--muted);
-      font-size: 12.5px;
-      font-weight: 700;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 3px;
       transition: all 0.15s ease;
     }
+    .step-pill:hover { border-color: var(--navy); color: var(--navy); }
     .step-pill.done {
       background: var(--teal-soft);
-      border-color: #b7ded2;
+      border-color: var(--teal-bd);
       color: var(--teal);
     }
     .step-pill.active {
-      background: var(--primary);
-      border-color: var(--primary);
+      background: var(--navy);
+      border-color: var(--navy);
       color: #fff;
+      box-shadow: 0 2px 6px rgba(36, 74, 107, 0.24);
     }
 
-    /* Audio card */
-    .audio-panel {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      margin: 12px 0 16px;
+    /* ================= STUDIO WAVEFORM PLAYER ================= */
+    .wave-player {
+      background: linear-gradient(180deg, #fcfbf8 0%, #f5f1e8 100%);
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 14px 16px;
+      margin: 12px 0 18px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .audio-header {
+    .wave-player.playing {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(22, 99, 83, 0.11);
+      background: linear-gradient(180deg, #ffffff 0%, #f2faf7 100%);
+    }
+    .wave-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 11px;
       flex-wrap: wrap;
     }
-    .audio-title {
-      font-size: 14.5px;
-      font-weight: 700;
-      color: var(--text);
+    .wave-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    .listen-chip {
-      font-size: 12px;
+    .wave-badge-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--navy);
+      color: #fff;
+      font-family: var(--mono);
+      font-size: 12.5px;
       font-weight: 700;
-      padding: 3px 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .wave-player.playing .wave-badge-letter { background: var(--teal); }
+    .wave-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .eq-bars {
+      display: none;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+      margin-left: 2px;
+    }
+    .wave-player.playing .eq-bars { display: inline-flex; }
+    .eq-bars span {
+      width: 2.5px;
+      background: var(--teal);
+      border-radius: 2px;
+      animation: eqPulse 0.8s ease-in-out infinite alternate;
+    }
+    .eq-bars span:nth-child(1) { height: 5px; animation-delay: 0s; }
+    .eq-bars span:nth-child(2) { height: 11px; animation-delay: 0.2s; }
+    .eq-bars span:nth-child(3) { height: 7px; animation-delay: 0.4s; }
+    @keyframes eqPulse {
+      from { transform: scaleY(0.35); }
+      to { transform: scaleY(1); }
+    }
+
+    .listen-chip {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 10px;
       border-radius: 999px;
       background: #fff;
-      border: 1px solid var(--border);
+      border: 1px solid var(--terra-bd);
       color: var(--terra);
+      transition: all 0.2s ease;
     }
     .listen-chip.ok {
       background: var(--teal-soft);
-      border-color: #a8d8c9;
+      border-color: var(--teal-bd);
       color: var(--teal);
     }
-    audio {
-      width: 100%;
-      height: 40px;
-      display: block;
+
+    .wave-controls {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+    .play-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: var(--navy);
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(36, 74, 107, 0.24);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .play-btn:hover { background: var(--navy-hover); transform: scale(1.04); }
+    .play-btn:active { transform: scale(0.96); }
+    .wave-player.playing .play-btn { background: var(--teal); box-shadow: 0 3px 12px rgba(22, 99, 83, 0.28); }
+    .play-btn svg { width: 17px; height: 17px; fill: currentColor; }
+
+    .wave-track-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+    .wave-bars {
+      height: 46px;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      user-select: none;
+      touch-action: none;
+      padding: 2px 0;
+    }
+    .wave-bar {
+      flex: 1;
+      border-radius: 999px;
+      background: #d2cbbe;
+      transition: background-color 0.08s linear;
+      min-width: 2px;
+    }
+    .wave-bar.played { background: var(--navy); }
+    .wave-player.playing .wave-bar.played { background: var(--teal); }
+    .wave-bars:hover .wave-bar:not(.played) { background: #bfb7a7; }
+
+    .wave-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
     }
 
-    /* Likert rows */
+    /* Compact variant for Track B 2x2 grid */
+    .wave-player.compact {
+      margin: 0 0 12px;
+      padding: 11px 13px;
+    }
+    .wave-player.compact .play-btn { width: 38px; height: 38px; }
+    .wave-player.compact .play-btn svg { width: 15px; height: 15px; }
+    .wave-player.compact .wave-bars { height: 36px; gap: 1.5px; }
+
+    /* ================= LIKERT RATING ROWS ================= */
     .likert-list {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
     }
     .likert-row {
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
+      border-radius: 12px;
+      padding: 13px 15px;
       background: #fff;
+      transition: border-color 0.15s;
     }
+    .likert-row.rated { border-color: #cde3db; }
     .likert-head {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
+      align-items: center;
       gap: 8px;
-      margin-bottom: 4px;
-      flex-wrap: wrap;
+      margin-bottom: 3px;
     }
     .likert-name {
       font-size: 14px;
       font-weight: 700;
-      color: var(--text);
+      color: var(--ink);
     }
+    .likert-check {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--teal);
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .likert-row.rated .likert-check { opacity: 1; }
     .likert-desc {
-      font-size: 12px;
+      font-size: 12.2px;
       color: var(--muted);
       margin-bottom: 10px;
     }
@@ -395,58 +655,61 @@
     }
     .scale-btn {
       border: 1.5px solid var(--border);
-      border-radius: 9px;
-      background: #fafbfd;
+      border-radius: 10px;
+      background: #fbfaf7;
       padding: 9px 4px;
       cursor: pointer;
       text-align: center;
       transition: all 0.14s ease;
-      color: var(--text);
+      color: var(--ink);
       min-height: 48px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
     }
-    .scale-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
-    .scale-btn .num { font-size: 16px; font-weight: 800; line-height: 1.1; }
+    .scale-btn:hover { border-color: var(--navy); background: var(--navy-soft); }
+    .scale-btn .num { font-family: var(--mono); font-size: 16px; font-weight: 700; line-height: 1.1; }
     .scale-btn .lbl { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
     .scale-btn.selected {
-      background: var(--primary);
-      border-color: var(--primary);
+      background: var(--navy);
+      border-color: var(--navy);
       color: #fff;
+      box-shadow: 0 2px 8px rgba(36, 74, 107, 0.22);
     }
-    .scale-btn.selected .lbl { color: rgba(255, 255, 255, 0.88); }
+    .scale-btn.selected .lbl { color: rgba(255, 255, 255, 0.90); }
 
-    /* Track B prompt box */
+    /* ================= TRACK B EDITORIAL PROMPT & 2x2 GRID ================= */
     .prompt-box {
-      background: linear-gradient(180deg, #f3f7fb 0%, #f9fbfd 100%);
-      border: 1.5px solid #cbd9e6;
-      border-radius: 10px;
-      padding: 14px 16px;
-      margin-bottom: 16px;
+      background: linear-gradient(180deg, #f4f8fb 0%, #fafbfc 100%);
+      border: 1.5px solid var(--navy-bd);
+      border-radius: 13px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
     }
     .prompt-label {
-      font-size: 11.5px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      color: var(--primary);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      color: var(--navy);
       text-transform: uppercase;
-      margin-bottom: 6px;
+      margin-bottom: 7px;
     }
     .prompt-caption {
-      font-size: 14.5px;
+      font-size: 15px;
       font-weight: 600;
-      color: var(--text);
-      margin-bottom: 10px;
-      line-height: 1.55;
+      color: var(--ink);
+      margin-bottom: 8px;
+      line-height: 1.6;
     }
     .prompt-caption-en {
       font-size: 12.5px;
-      font-weight: 400;
       color: var(--muted);
-      margin: -4px 0 10px;
-      line-height: 1.45;
+      margin-bottom: 11px;
+      line-height: 1.5;
+      padding-left: 10px;
+      border-left: 2px solid var(--navy-bd);
     }
     .meta-tags {
       display: flex;
@@ -455,79 +718,170 @@
     }
     .meta-tag {
       background: #fff;
-      border: 1px solid #d4dfea;
-      border-radius: 7px;
-      padding: 3px 8px;
+      border: 1px solid #d1deea;
+      border-radius: 8px;
+      padding: 3px 9px;
       font-size: 12px;
-      color: var(--text);
+      color: var(--ink);
     }
-    .meta-tag b { color: var(--primary); }
+    .meta-tag b { color: var(--navy); }
 
+    .cand-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 13px;
+      margin-bottom: 16px;
+    }
     .candidate-card {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 12px;
-      background: #fcfdff;
-    }
-    .candidate-card .audio-panel {
-      margin: 0 0 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 13px;
       background: #fff;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
+    .candidate-card.active-play {
+      border-color: var(--teal);
+      box-shadow: 0 4px 18px rgba(22, 99, 83, 0.10);
+    }
+    .mini-rate-row {
+      margin-top: 9px;
+    }
+    .mini-rate-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 5px;
+    }
+    .mini-rate-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .mini-rate-hint {
+      font-size: 11px;
+      color: var(--muted-light);
+    }
+    .mini-scale {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+    .mini-scale .scale-btn {
+      min-height: 36px;
+      padding: 5px 2px;
+      border-radius: 8px;
+    }
+    .mini-scale .scale-btn .num { font-size: 14px; }
+    .mini-scale .scale-btn .lbl { display: none; }
 
-    /* Choice buttons */
+    /* Verdict choices */
+    .verdict-box {
+      border: 1.5px solid var(--teal-bd);
+      background: linear-gradient(180deg, #f3faf7 0%, #fafdfb 100%);
+      border-radius: 13px;
+      padding: 15px 16px;
+    }
+    .verdict-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--teal);
+      margin-bottom: 10px;
+    }
+    .choice-grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+    .choice-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+    }
     .choice-grid-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
-      margin-top: 8px;
     }
     .choice-btn {
-      border: 1.5px solid var(--border);
+      border: 1.5px solid var(--border-strong);
       border-radius: 10px;
       background: #fff;
-      padding: 13px 10px;
+      padding: 12px 10px;
       font-size: 14px;
       font-weight: 700;
-      color: var(--text);
+      color: var(--ink);
       cursor: pointer;
       transition: all 0.15s ease;
       text-align: center;
     }
-    .choice-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .choice-btn:hover { border-color: var(--teal); background: var(--teal-soft); color: var(--teal); }
     .choice-btn.selected {
       background: var(--teal);
       border-color: var(--teal);
       color: #fff;
+      box-shadow: 0 3px 10px rgba(22, 99, 83, 0.24);
     }
-    .choice-btn.terra.selected {
-      background: var(--terra);
-      border-color: var(--terra);
+    .choice-btn.neutral.selected {
+      background: var(--gold);
+      border-color: var(--gold);
       color: #fff;
+      box-shadow: 0 3px 10px rgba(169, 112, 21, 0.22);
     }
 
-    /* Pair grid for Track C */
+    /* ================= TRACK C SYNC A/B STUDIO ================= */
+    .sync-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: linear-gradient(90deg, #edf4f9, #e9f6f2);
+      border: 1px solid var(--navy-bd);
+      border-radius: 12px;
+      padding: 11px 15px;
+      margin-bottom: 14px;
+    }
+    .sync-desc {
+      font-size: 12.8px;
+      color: var(--ink);
+    }
+    .sync-btn {
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--navy), var(--teal));
+      color: #fff;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(22, 99, 83, 0.22);
+      transition: transform 0.12s ease, opacity 0.15s;
+    }
+    .sync-btn:hover { opacity: 0.94; transform: translateY(-1px); }
+    .sync-btn:active { transform: translateY(0); }
+
     .pair-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      margin: 14px 0 16px;
+      gap: 13px;
+      margin: 0 0 16px;
     }
+    .pair-grid .wave-player { margin: 0; }
 
-    /* Footer nav */
+    /* Navigation Footer */
     .nav-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      margin-top: 18px;
+      margin-top: 20px;
       padding-top: 16px;
       border-top: 1px solid var(--border);
     }
     .btn {
       border: none;
-      border-radius: 10px;
-      padding: 11px 20px;
+      border-radius: 11px;
+      padding: 11px 22px;
       font-size: 14.5px;
       font-weight: 700;
       cursor: pointer;
@@ -538,81 +892,117 @@
       gap: 6px;
     }
     .btn-primary {
-      background: var(--primary);
+      background: var(--navy);
       color: #fff;
+      box-shadow: 0 2px 8px rgba(36, 74, 107, 0.22);
     }
-    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:hover { background: var(--navy-hover); }
     .btn-teal {
       background: var(--teal);
       color: #fff;
+      box-shadow: 0 2px 8px rgba(22, 99, 83, 0.24);
     }
-    .btn-teal:hover { background: #114d3f; }
+    .btn-teal:hover { background: var(--teal-hover); }
     .btn-secondary {
       background: var(--surface-soft);
-      color: var(--text);
-      border: 1px solid var(--border);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
     }
-    .btn-secondary:hover { background: #e5ebf2; }
-    .btn:disabled {
-      opacity: 0.48;
-      cursor: not-allowed;
+    .btn-secondary:hover { background: #ebe5d9; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+
+    .kbd-hint {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted-light);
+      margin-top: 12px;
+    }
+    .kbd {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--ink);
+      margin: 0 2px;
     }
 
     .err-banner {
       display: none;
-      margin-top: 12px;
-      padding: 10px 13px;
-      border-radius: 9px;
+      margin-top: 13px;
+      padding: 10px 14px;
+      border-radius: 10px;
       background: var(--terra-soft);
-      border: 1px solid #e7bfb1;
+      border: 1px solid var(--terra-bd);
       color: var(--terra);
       font-size: 13px;
       font-weight: 600;
     }
     .err-banner.show { display: block; }
 
+    /* Done Receipt */
+    .receipt-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 16px 0 18px;
+    }
+    .receipt-stat {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+    .receipt-stat .val {
+      font-family: var(--mono);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .receipt-stat .lbl {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
     .result-area {
       width: 100%;
       min-height: 110px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12px;
-      padding: 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: #f8fafc;
-      color: var(--text);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      padding: 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      background: #faf9f6;
+      color: var(--ink);
       resize: vertical;
     }
-
     .submit-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       margin: 14px 0;
     }
-    .submit-actions .btn { flex: 1 1 220px; padding: 13px 16px; }
-
+    .submit-actions .btn { flex: 1 1 200px; padding: 12px 16px; }
     .status-toast {
-      margin-top: 10px;
-      font-size: 13.5px;
+      margin-top: 8px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--teal);
-      min-height: 22px;
+      min-height: 20px;
     }
 
-    .footer-note {
-      text-align: center;
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 24px;
-    }
-
-    @media (max-width: 680px) {
-      .card { padding: 16px; }
-      .part-grid, .opt-grid, .pair-grid, .choice-grid-3 { grid-template-columns: 1fr; }
+    @media (max-width: 740px) {
+      .card { padding: 18px 16px; }
+      .part-grid, .opt-grid, .cand-grid-4, .pair-grid, .receipt-grid { grid-template-columns: 1fr; }
+      .choice-grid-4, .choice-grid-5 { grid-template-columns: repeat(2, 1fr); }
+      .choice-grid-3 { grid-template-columns: 1fr; }
       .scale-btn { padding: 8px 2px; min-height: 46px; }
       .scale-btn .lbl { font-size: 9.5px; }
-      .brand-sub { display: none; }
+      .brand-sub, .kbd-hint { display: none; }
     }
   </style>
 </head>
@@ -620,21 +1010,29 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <div class="brand-icon">♫</div>
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="4" y1="14" x2="4" y2="10"/>
+            <line x1="8" y1="18" x2="8" y2="6"/>
+            <line x1="12" y1="21" x2="12" y2="3"/>
+            <line x1="16" y1="16" x2="16" y2="8"/>
+            <line x1="20" y1="14" x2="20" y2="10"/>
+          </svg>
+        </div>
         <div style="min-width:0">
-          <div class="brand-title" id="ui-brand-title">多轨音乐生成主观听感评测</div>
-          <div class="brand-sub" id="ui-brand-sub">Double-Blind Symbolic Music Listening Study</div>
+          <div class="brand-title" id="ui-brand-title">多轨音乐生成双盲听感评测</div>
+          <div class="brand-sub" id="ui-brand-sub">Double-Blind Symbolic Music Listening Study · v2</div>
         </div>
       </div>
       <div class="top-actions">
-        <button class="pill-btn" id="btn-lang" type="button">EN / 中文</button>
+        <button class="pill-btn" id="btn-lang" type="button">English</button>
         <button class="pill-btn danger" id="btn-reset" type="button">重置</button>
       </div>
     </div>
     <div class="progress-wrap" id="progress-wrap" style="display:none">
-      <div class="progress-meta">
-        <span id="progress-stage"></span>
-        <span id="progress-pct">0%</span>
+      <div class="stage-crumbs">
+        <div class="crumbs-left" id="stage-crumbs"></div>
+        <span class="progress-pct" id="progress-pct">0/19 (0%)</span>
       </div>
       <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
     </div>
@@ -642,174 +1040,187 @@
 
   <main class="container" id="app">
     <div class="card">
-      <p style="text-align:center; padding: 28px 0;">正在加载评测音频清单… / Loading listening study manifest…</p>
+      <p style="text-align:center; padding: 32px 0;">正在加载评测音频清单… / Loading listening study manifest…</p>
     </div>
   </main>
 
   <script>
     const SUBMIT_ENDPOINT = "https://api.web3forms.com/submit";
     const WEB3FORMS_ACCESS_KEY = "e45a85da-15e6-4df5-b37b-1f349e4fe8a6";
-    const STORAGE_KEY = "music_eval_2026_state_v1";
+    const STORAGE_KEY = "music_eval_2026_state_v2b";
     const MIN_LISTEN_SEC = 5.0;
 
-    // Bilingual instrument translation helper for Track B badges
     const INST_ZH = {
       "Acoustic Grand Piano": "大钢琴", "Bright Acoustic Piano": "亮音钢琴",
       "Electric Grand Piano": "电钢琴", "Electric Piano 1": "电钢琴", "Electric Piano 2": "电钢琴",
+      "Honky-tonk Piano": "酒吧钢琴", "Electric Piano": "电钢琴",
       "Harpsichord": "羽管键琴", "Clavinet": "击弦古钢琴", "Celesta": "钢片琴",
       "Glockenspiel": "钟琴", "Music Box": "八音盒", "Vibraphone": "颤音琴",
       "Marimba": "马林巴", "Xylophone": "木琴", "Tubular Bells": "管钟",
       "Drawbar Organ": "风琴", "Percussive Organ": "打击风琴", "Rock Organ": "摇滚风琴",
       "Church Organ": "管风琴", "Reed Organ": "簧风琴", "Accordion": "手风琴",
-      "Harmonica": "口琴", "Tango Accordion": "手风琴",
+      "Harmonica": "口琴", "Tango Accordion": "手风琴", "Banjo": "班卓琴",
       "Acoustic Guitar (nylon)": "尼龙吉他", "Acoustic Guitar (steel)": "钢弦吉他",
+      "Acoustic Guitar": "原声吉他", "Electric Guitar": "电吉他",
       "Electric Guitar (jazz)": "爵士电吉他", "Electric Guitar (clean)": "清音电吉他",
-      "Electric Guitar (muted)": "闷音电吉他", "Overdriven Guitar": "过载吉他",
-      "Distortion Guitar": "失真吉他", "Guitar Harmonics": "吉他泛音",
-      "Acoustic Bass": "原声贝斯", "Electric Bass (finger)": "指弹电贝斯",
-      "Electric Bass (pick)": "拨片电贝斯", "Fretless Bass": "无品贝斯",
-      "Slap Bass 1": "击弦贝斯", "Slap Bass 2": "击弦贝斯",
-      "Synth Bass 1": "合成贝斯", "Synth Bass 2": "合成贝斯",
+      "Clean Electric Guitar": "清音电吉他", "Electric Guitar (muted)": "闷音电吉他",
+      "Overdriven Guitar": "过载吉他", "Distortion Guitar": "失真吉他", "Guitar Harmonics": "吉他泛音",
+      "Acoustic Bass": "原声贝斯", "Electric Bass": "电贝斯",
+      "Electric Bass (finger)": "指弹电贝斯", "Electric Bass (pick)": "拨片电贝斯",
+      "Fretless Bass": "无品贝斯", "Slap Bass 1": "击弦贝斯", "Slap Bass 2": "击弦贝斯",
+      "Synth Bass": "合成贝斯", "Synth Bass 1": "合成贝斯", "Synth Bass 2": "合成贝斯",
       "Violin": "小提琴", "Viola": "中提琴", "Cello": "大提琴", "Contrabass": "低音提琴",
       "Tremolo Strings": "颤音弦乐", "Pizzicato Strings": "拨弦弦乐",
       "Orchestral Harp": "竖琴", "Timpani": "定音鼓",
-      "String Ensemble 1": "弦乐合奏", "String Ensemble 2": "弦乐合奏",
-      "SynthStrings 1": "合成弦乐", "SynthStrings 2": "合成弦乐",
+      "String Ensemble": "弦乐合奏", "String Ensemble 1": "弦乐合奏", "String Ensemble 2": "弦乐合奏",
+      "Synth Strings": "合成弦乐", "SynthStrings 1": "合成弦乐", "SynthStrings 2": "合成弦乐",
       "Choir Aahs": "合唱人声", "Voice Oohs": "人声伴唱", "Synth Voice": "合成人声",
       "Orchestra Hit": "管弦齐奏",
       "Trumpet": "小号", "Trombone": "长号", "Tuba": "大号", "Muted Trumpet": "弱音小号",
-      "French Horn": "圆号", "Brass Section": "铜管组", "SynthBrass 1": "合成铜管",
-      "Soprano Sax": "高音萨克斯", "Alto Sax": "中音萨克斯", "Tenor Sax": "次中音萨克斯",
-      "Baritone Sax": "上低音萨克斯", "Oboe": "双簧管", "English Horn": "英国管",
-      "Bassoon": "巴松管", "Clarinet": "单簧管", "Piccolo": "短笛", "Flute": "长笛",
-      "Recorder": "竖笛", "Pan Flute": "排箫", "Blown Bottle": "吹瓶音",
-      "Shakuhachi": "尺八", "Whistle": "口哨", "Ocarina": "陶笛",
-      "Lead 1 (square)": "方波合成主音", "Lead 2 (sawtooth)": "锯齿波主音",
-      "Pad 1 (new age)": "合成氛围铺底", "Pad 2 (warm)": "温暖合成铺底",
-      "Acoustic Guitar": "原声吉他", "Electric Guitar": "电吉他",
-      "Clean Electric Guitar": "清音电吉他", "Electric Bass": "电贝斯",
-      "Honky-tonk Piano": "酒吧钢琴", "Electric Piano": "电钢琴",
-      "String Ensemble": "弦乐合奏", "Banjo": "班卓琴",
-      "Drums": "鼓组", "Percussion": "打击乐", "Piano": "钢琴", "Strings": "弦乐",
-      "Guitar": "吉他", "Bass": "贝斯", "Brass": "铜管", "Organ": "风琴",
-      "Synth": "合成器", "Woodwinds": "木管", "Saxophone": "萨克斯"
+      "French Horn": "圆号", "Brass Section": "铜管组", "Synth Brass": "合成铜管", "SynthBrass 1": "合成铜管",
+      "Soprano Sax": "高音萨克斯", "Alto Sax": "中音萨克斯", "Alto Saxophone": "中音萨克斯",
+      "Tenor Sax": "次中音萨克斯", "Tenor Saxophone": "次中音萨克斯", "Baritone Sax": "上低音萨克斯", "Saxophone": "萨克斯",
+      "Oboe": "双簧管", "English Horn": "英国管", "Bassoon": "巴松管", "Clarinet": "单簧管",
+      "Piccolo": "短笛", "Flute": "长笛", "Recorder": "竖笛", "Pan Flute": "排箫",
+      "Shakuhachi": "尺八", "Whistle": "口哨", "Ocarina": "陶笛", "Seashore": "海浪音效",
+      "Synth Pad": "合成氛围铺底", "Pad 1 (new age)": "合成氛围铺底", "Pad 2 (warm)": "温暖合成铺底",
+      "Lead 1 (square)": "方波主音", "Lead 2 (sawtooth)": "锯齿波主音", "Calliope Lead": "汽笛合成主音",
+      "Drums": "鼓组", "Synth Drum": "电子鼓", "Percussion": "打击乐",
+      "Piano": "钢琴", "Strings": "弦乐", "Guitar": "吉他", "Bass": "贝斯",
+      "Brass": "铜管", "Organ": "风琴", "Synth": "合成器", "Woodwinds": "木管"
     };
 
     const TEXT = {
       zh: {
-        brandTitle: "多轨音乐生成主观听感评测",
-        brandSub: "匿名双盲测试 · Double-Blind Listening Study",
+        brandTitle: "多轨音乐生成双盲听感评测",
+        brandSub: "Studio Double-Blind Listening Study · v2",
         resetBtn: "重置",
-        resetConfirm: "确定清空当前进度并重新抽题吗？",
-        welcomeTitle: "欢迎参加多轨符号音乐生成听感评测",
-        welcomeDesc: "本实验为完全匿名的双盲听感评测，所有音频均通过统一音色库与响度标准渲染，不含任何模型身份信息。您的真实听感打分将直接用于学术研究统计，非常感谢您的帮助！",
-        badgeTime: "⏱ 预计 8–10 分钟",
-        badgeHeadphone: "🎧 建议佩戴耳机",
-        badgeBlind: "🔒 全程双盲随机",
-        badgeSave: "💾 进度自动保存",
-        part1Tag: "第一部分 · Track A",
-        part1Name: "多轨管弦音乐评分（10 段）",
-        part1Desc: "对每段约 22 秒的匿名乐曲从和声、节奏、配器、整体 4 个维度打 1–5 分。",
-        part2Tag: "第二部分 · Track B",
-        part2Name: "文本描述匹配度对比（4 组）",
-        part2Desc: "阅读给定音乐描述，试听 3 段候选音乐，分别打分并选出最契合的一段。",
-        part3Tag: "第三部分 · Track C",
-        part3Name: "低音和声编配 A/B 对比（4 对）",
-        part3Desc: "两段音乐共享完全相同的低音声部，选出上方编配更自然和谐的一段。",
-        qMusic: "1. 您的音乐训练背景（必选）",
+        resetConfirm: "确定清空当前作答并重新随机抽题吗？",
+        eyebrow: "ACADEMIC LISTENING EVALUATION · DOUBLE-BLIND",
+        welcomeTitle: "多轨符号音乐生成主观听感评测",
+        welcomeDesc: "本评测为完全匿名的双盲听感实验。所有片段均经由同一套高品质音色库渲染，并统一校准至 -16 LUFS 响度标准。您的真实听感将直接用于多轨音乐生成学术研究，衷心感谢您的宝贵时间！",
+        badgeTime: "预计 10–12 分钟",
+        badgeHeadphone: "建议佩戴耳机",
+        badgeBlind: "全程双盲随机",
+        badgeSave: "进度实时本地保存",
+        calibTitle: "🎧 开始前建议先试音校准音量",
+        calibSub: "点击播放一段 2 秒柔和钢琴和弦，确认设备出声且音量舒适",
+        calibBtn: "▶ 试音测试",
+        calibOk: "✓ 音频正常",
+        part1Tag: "PART 01 · 12 段",
+        part1Name: "多轨管弦自然度评分",
+        part1Desc: "对 12 段 22 秒匿名管弦乐从和声、节奏、配器与整体听感 4 个维度打 1–5 分。",
+        part2Tag: "PART 02 · 3 组 × 5 段",
+        part2Name: "文本描述匹配度对比",
+        part2Desc: "阅读给定音乐描述，在 5 段匿名候选中评估文本契合度与音质，选出最佳作品。",
+        part3Tag: "PART 03 · 4 对",
+        part3Name: "低音和声编配同步 A/B",
+        part3Desc: "两段音乐共享同一低音声部，支持同秒数 A↔B 瞬切，选出更和谐自然的编配。",
+        qMusic: "1. 您的音乐背景（必选）",
         musicOpts: [
-          { v: "0", t: "无系统训练（普通听众）", s: "日常听歌，无专业乐理/乐器训练" },
-          { v: "<1", t: "业余入门（< 1 年）", s: "短期学习过乐器或基础乐理" },
-          { v: "1-3", t: "进阶训练（1–3 年）", s: "1–3 年乐器演奏、合唱或乐理训练" },
-          { v: "3+", t: "资深音乐背景（3 年以上）", s: "3 年以上乐器/作曲/音乐专业背景" }
+          { v: "0", t: "普通听众（无系统训练）", s: "日常欣赏音乐，无专业乐器或乐理训练" },
+          { v: "<1", t: "业余入门（< 1 年）", s: "短期接触过乐器演奏或基础乐理" },
+          { v: "1-3", t: "进阶训练（1–3 年）", s: "1–3 年乐器、合唱团或乐理学习经历" },
+          { v: "3+", t: "资深音乐背景（3 年以上）", s: "3 年以上专业演奏、编曲或音乐学习背景" }
         ],
-        qDevice: "2. 您当前使用的听音设备（必选）",
+        qDevice: "2. 当前听音设备（必选）",
         deviceOpts: [
-          { v: "headphones", t: "🎧 耳机（头戴式 / 入耳式）", s: "推荐：更容易听清多声部细节" },
-          { v: "speakers", t: "🔊 音箱 / 电脑或手机外放", s: "请在安静环境适当调大音量" }
+          { v: "headphones", t: "🎧 耳机（头戴 / 入耳式）", s: "推荐：多声部配器与和声细节最清晰" },
+          { v: "speakers", t: "🔊 音箱 / 电脑或手机外放", s: "建议在安静环境适当调高音量" }
         ],
-        qTag: "3. 您的昵称或编号（选填，仅用于去重统计，不公开）",
-        tagPlaceholder: "例如：张三 / Alex（可留空）",
-        startBtn: "开始评测 →",
-        resumeNotice: "检测到上次未完成的进度，您可继续作答。",
-        stageA: "第一部分 / 3 · 多轨管弦音乐自然度评分",
-        stageB: "第二部分 / 3 · 文本描述匹配度对比",
-        stageC: "第三部分 / 3 · 给定低音的和声编配 A/B 对比",
+        qTag: "3. 您的昵称或代号（选填，仅用于去重，绝不公开）",
+        tagPlaceholder: "例如：林同学 / Alex（可留空）",
+        startBtn: "进入评测室 →",
+        resumeNotice: "已恢复上次未完成的评测进度，您可直接从断点继续。",
+        crumbs: ["01 管弦乐评分", "02 文本匹配", "03 低音和声"],
+        stageA: "第一部分 · 多轨管弦自然度评分",
+        stageB: "第二部分 · 文本描述匹配度对比",
+        stageC: "第三部分 · 给定低音的和声编配 A/B",
         stageDone: "评测完成 · 提交结果",
-        clipLabel: "匿名音乐片段",
+        clipLabel: "匿名管弦片段",
         listenedOk: "✓ 已试听",
-        listenedWait: (s) => `请试听 ≥5秒 (${s.toFixed(1)}s / 5s)`,
+        listenedWait: (s) => `需试听 ≥5s (${s.toFixed(1)}s)`,
         scaleLabels: ["很差", "较差", "一般", "较好", "极佳"],
         dimsA: [
-          { k: "harmony", n: "和声与音乐性 (Harmony & Musicality)", d: "音高与和弦进行是否悦耳自然、无明显跑调或刺耳不协和音" },
-          { k: "coherence", n: "节奏与连贯性 (Rhythm & Coherence)", d: "节拍律动是否稳定、乐句发展衔接是否连贯流畅、不支离破碎" },
-          { k: "orchestration", n: "配器与声部层次 (Orchestration & Voicing)", d: "多乐器声部配合是否丰富和谐、主次层次清晰" },
-          { k: "overall", n: "整体主观质量 (Overall Quality)", d: "综合听感是否自然动听，接近一段完整的真实音乐作品" }
+          { k: "harmony", n: "和声与悦耳度", d: "音高与和弦进行是否自然和谐，无明显跑调或刺耳杂音" },
+          { k: "coherence", n: "节奏与流畅度", d: "节拍律动是否稳定，乐句推进自然连贯、不卡顿碎裂" },
+          { k: "orchestration", n: "配器与声部层次", d: "多乐器交织是否丰富平衡，主旋律与伴奏层次清晰" },
+          { k: "overall", n: "整体听感质量", d: "综合听起来是否完整动听，接近真实管弦作品" }
         ],
-        promptTitle: "目标音乐文本描述 · Target Text Prompt",
+        promptTitle: "目标音乐文本描述 · TARGET PROMPT",
         metaKey: "调性",
         metaTempo: "速度",
         metaTime: "拍号",
         metaInst: "指定乐器",
-        candPrefix: "候选片段",
-        dimAlign: "文本匹配度 (Text Alignment)",
-        dimAlignDesc: "音乐的调性、速度、乐器组合与整体氛围是否贴合上述描述",
-        dimQual: "音乐听感质量 (Musical Quality)",
-        dimQualDesc: "不考虑描述，仅就音乐本身的和声、节奏与自然度评分",
-        bestQuestion: "综合文本匹配度与音乐质量，以上 3 段中哪一段表现最好？（必选）",
-        bestBtn: (L) => `选择 片段 ${L}`,
-        trackCIntro: "以下两段音频共享完全相同的底层低音声部（Bass Line）。请重点对比两段音乐上方编配出的和声、旋律与伴奏声部：哪一段更贴合低音、和声更自然、整体更有音乐性？",
-        cChoiceTitle: "您认为哪一段的和声编配更好？（必选）",
+        candPrefix: "候选",
+        dimAlign: "文本匹配度",
+        dimAlignHint: "调性 / 速度 / 乐器 / 氛围",
+        dimQual: "音乐听感",
+        dimQualHint: "和声 / 流畅度 / 自然度",
+        bestQuestion: "综合文本匹配度与音乐质量，这组候选中哪一段表现最佳？（必选）",
+        bestBtn: (L) => `最佳：片段 ${L}`,
+        trackCIntro: "以下片段 A 与片段 B 共享完全相同的底层低音声部（Bass Line）。请重点对比上方编配的和声、旋律与伴奏：哪一段与低音更契合、听感更自然？",
+        syncHint: "提示：播放任意一段后，点击右侧按钮可在同一秒数瞬切另一编配，直接听出和声差异",
+        syncBtn: "⚡ 同步切换 A ↔ B",
+        cChoiceTitle: "综合听感，哪一段的上方和声编配更好？（必选）",
         cBetterA: "片段 A 更好",
         cTie: "两者差不多（平局）",
         cBetterB: "片段 B 更好",
         prevBtn: "← 上一题",
         nextBtn: "下一题 →",
-        nextStageB: "进入第二部分（文本对比）→",
-        nextStageC: "进入第三部分（低音编配）→",
+        nextStageB: "进入第二部分（文本匹配）→",
+        nextStageC: "进入第三部分（低音和声）→",
         finishBtn: "完成全部评测并自动提交 →",
-        errListen: "请先试听当前页面所有音频至少 5 秒后再继续。",
-        errRate: "请先完成当前页面的所有必填评分/选择。",
-        doneTitle: "🎉 全部评测已完成，非常感谢您的参与！",
-        doneDesc: "您一共完成了 10 段管弦评分、4 组文本音乐对比与 4 对低音和声对比。",
-        uploadingMsg: "⏳ 正在自动提交您的匿名评测结果，请稍候（通常 1–2 秒）…",
-        autoUploaded: "✅ 评测结果已自动保存成功！您现在可以直接关闭此页面，无需其他操作，非常感谢！",
-        autoUploadFail: "⚠️ 当前网络未能自动上传（可能受网络波动或代理影响）。您可以先点「重新自动提交」，或直接点下方「一键复制」发给研究者：",
-        retryBtn: "🔄 重新尝试自动提交",
-        backupSummary: "（可选）展开查看或备份我的匿名提交记录",
-        copyBtn: "📋 一键复制评测结果（发微信即可）",
-        copiedMsg: "✅ 已复制到剪贴板！请直接返回微信/聊天窗口粘贴发送，感谢！",
-        copyFallback: "您的浏览器限制了自动复制，请长按下方文本框全选并复制。",
+        kbdA: "快捷键：Space 播放/暂停 · ←/→ 快进退 3 秒 · 点击波形任意位置跳转",
+        kbdC: "快捷键：Space 播放/暂停 · A/B 瞬切片段 · ←/→ 快进退 3 秒",
+        errListen: "请先试听本页每段音频至少 5 秒后再进入下一题。",
+        errRate: "请完成本页的所有必选评分/选项。",
+        doneTitle: "全部评测已完成，衷心感谢您的参与！",
+        doneDesc: "您的匿名评分已汇总完成，这将直接帮助我们严谨评估多轨符号音乐生成模型的真实听感。",
+        statClips: "已评音频总数",
+        statAudioTime: "有效试听时长",
+        statElapsed: "总计用时",
+        uploadingMsg: "⏳ 正在自动上传您的匿名评测记录，请稍候（约 1–2 秒）…",
+        autoUploaded: "✅ 匿名评测结果已成功提交保存！您现在可以直接关闭本页面，无需其他操作，非常感谢！",
+        autoUploadFail: "⚠️ 当前网络未能直连提交接口。请先点「重试自动提交」，或直接点「一键复制」发给研究者：",
+        retryBtn: "🔄 重试自动提交",
+        backupSummary: "（可选）展开查看或下载我的匿名提交 JSON",
+        copyBtn: "📋 一键复制结果代码",
+        copiedMsg: "✅ 已复制到剪贴板！直接粘贴发给研究者即可，感谢！",
+        copyFallback: "浏览器限制了自动复制，请选中下方文本框手动复制。",
         downloadBtn: "💾 下载结果文件 (.json)",
-        downloadedMsg: "✅ 已开始下载 JSON 文件！",
-        rawSummaryLabel: "匿名结果代码（单行紧凑 JSON，不含任何隐私信息）：",
-        backReview: "← 返回检查答案",
-        statTime: (m, s) => `本次用时：${m} 分 ${s} 秒`,
-        statId: (id) => `匿名提交编号：${id}`
+        downloadedMsg: "✅ 已下载 JSON 结果文件！",
+        rawSummaryLabel: "匿名结果代码（单行紧凑 JSON，不含任何个人隐私）：",
+        backReview: "← 返回核对答案"
       },
       en: {
         brandTitle: "Symbolic Music Listening Study",
-        brandSub: "Double-Blind Subjective Evaluation",
+        brandSub: "Studio Double-Blind Listening Evaluation · v2",
         resetBtn: "Reset",
-        resetConfirm: "Clear all saved progress and restart with a fresh draw?",
-        welcomeTitle: "Welcome to the Multi-Track Music Listening Study",
-        welcomeDesc: "This is a fully anonymous double-blind listening study. All clips are synthesized with the exact same studio soundfont and normalized to identical loudness (-16 LUFS). Your honest perceptual ratings will directly support academic research.",
-        badgeTime: "⏱ ~8–10 minutes",
-        badgeHeadphone: "🎧 Headphones recommended",
-        badgeBlind: "🔒 Strictly double-blind",
-        badgeSave: "💾 Auto-saved locally",
-        part1Tag: "Part 1 · Track A",
-        part1Name: "Orchestral Quality (10 clips)",
-        part1Desc: "Rate 10 anonymous 22s orchestral clips (1–5) on Harmony, Rhythm, Orchestration, and Overall Quality.",
-        part2Tag: "Part 2 · Track B",
-        part2Name: "Text-to-Music Match (4 prompts)",
-        part2Desc: "Read each musical prompt, listen to 3 anonymous clips, rate Alignment & Quality, and pick the best one.",
-        part3Tag: "Part 3 · Track C",
-        part3Name: "Bass Harmonization A/B (4 pairs)",
-        part3Desc: "Two clips share the exact same frozen bass line; choose which upper arrangement sounds more musical.",
-        qMusic: "1. Musical Training Background (Required)",
+        resetConfirm: "Clear all saved answers and start a fresh randomized session?",
+        eyebrow: "ACADEMIC LISTENING EVALUATION · DOUBLE-BLIND",
+        welcomeTitle: "Multi-Track Symbolic Music Listening Study",
+        welcomeDesc: "This is a strictly anonymous double-blind listening study. All excerpts are rendered through the exact same studio soundfont and normalized to -16 LUFS. Your honest ratings directly support academic research.",
+        badgeTime: "~10–12 minutes",
+        badgeHeadphone: "Headphones recommended",
+        badgeBlind: "Strictly double-blind",
+        badgeSave: "Auto-saved locally",
+        calibTitle: "🎧 Quick Audio & Volume Check",
+        calibSub: "Play a gentle 2-second chord to verify your headphones and set a comfortable level",
+        calibBtn: "▶ Test Sound",
+        calibOk: "✓ Audio Ready",
+        part1Tag: "PART 01 · 12 CLIPS",
+        part1Name: "Orchestral Quality Rating",
+        part1Desc: "Rate 12 anonymous 22s orchestral excerpts (1–5) on Harmony, Rhythm, Orchestration, and Overall Quality.",
+        part2Tag: "PART 02 · 3 PROMPTS × 5",
+        part2Name: "Text-to-Music Comparison",
+        part2Desc: "Read each musical prompt, audition 5 anonymous clips, rate Alignment & Quality, and select the best match.",
+        part3Tag: "PART 03 · 4 PAIRS",
+        part3Name: "Synced Bass Harmonization A/B",
+        part3Desc: "Two arrangements share the exact same bass line; switch A↔B at the same timestamp and pick the better voicing.",
+        qMusic: "1. Musical Background (Required)",
         musicOpts: [
-          { v: "0", t: "None (Casual listener)", s: "No formal instrument or theory training" },
+          { v: "0", t: "Casual Listener (None)", s: "No formal instrument or theory training" },
           { v: "<1", t: "Amateur (< 1 year)", s: "Brief informal experience with music" },
           { v: "1-3", t: "Intermediate (1–3 years)", s: "1–3 years of instrument, choir, or theory" },
           { v: "3+", t: "Experienced (3+ years)", s: "3+ years formal training or composition" }
@@ -817,19 +1228,20 @@
         qDevice: "2. Listening Device (Required)",
         deviceOpts: [
           { v: "headphones", t: "🎧 Headphones / Earphones", s: "Recommended for multi-instrument detail" },
-          { v: "speakers", t: "🔊 Speakers", s: "Please listen in a quiet environment" }
+          { v: "speakers", t: "🔊 Speakers", s: "Please listen in a quiet room" }
         ],
-        qTag: "3. Optional Initials / Tag (For deduplication only, never published)",
+        qTag: "3. Optional Tag / Initials (For deduplication only, never published)",
         tagPlaceholder: "e.g., Alex (optional)",
-        startBtn: "Start Study →",
-        resumeNotice: "Saved progress detected. You may continue where you left off.",
-        stageA: "Part 1 / 3 · Unconditional Orchestral Music Rating",
-        stageB: "Part 2 / 3 · Text-to-Music Alignment Comparison",
-        stageC: "Part 3 / 3 · Bass Harmonization A/B Comparison",
-        stageDone: "Study Complete · Submit Results",
+        startBtn: "Enter Listening Room →",
+        resumeNotice: "Saved session detected. You can continue seamlessly from where you left off.",
+        crumbs: ["01 Orchestral", "02 Text Match", "03 Bass A/B"],
+        stageA: "Part 1 · Unconditional Orchestral Quality",
+        stageB: "Part 2 · Text-to-Music Alignment Comparison",
+        stageC: "Part 3 · Bass Harmonization Sync A/B",
+        stageDone: "Complete · Submit Results",
         clipLabel: "Anonymous Clip",
         listenedOk: "✓ Listened",
-        listenedWait: (s) => `Listen ≥5s (${s.toFixed(1)}s / 5s)`,
+        listenedWait: (s) => `Listen ≥5s (${s.toFixed(1)}s)`,
         scaleLabels: ["Very Poor", "Poor", "Fair", "Good", "Excellent"],
         dimsA: [
           { k: "harmony", n: "Harmony & Musicality", d: "Pleasant, consonant pitch and chord progressions without harsh artifacts" },
@@ -837,51 +1249,63 @@
           { k: "orchestration", n: "Orchestration & Voicing", d: "Well-balanced multi-instrument interplay and clear part separation" },
           { k: "overall", n: "Overall Quality", d: "Overall naturalness and musical appeal as a complete excerpt" }
         ],
-        promptTitle: "Target Text Prompt",
+        promptTitle: "TARGET TEXT PROMPT",
         metaKey: "Key",
         metaTempo: "Tempo",
-        metaTime: "Time Sig",
+        metaTime: "Meter",
         metaInst: "Instruments",
         candPrefix: "Clip",
         dimAlign: "Text Alignment",
-        dimAlignDesc: "How faithfully the key, tempo, instruments, and mood match the prompt",
+        dimAlignHint: "Key / Tempo / Insts / Mood",
         dimQual: "Musical Quality",
-        dimQualDesc: "Overall musicality, harmony, and naturalness regardless of prompt",
-        bestQuestion: "Overall, which of the 3 clips best matches the prompt AND sounds best? (Required)",
+        dimQualHint: "Harmony / Flow / Naturalness",
+        bestQuestion: "Overall, which candidate clip best matches the prompt AND sounds best? (Required)",
         bestBtn: (L) => `Pick Clip ${L}`,
-        trackCIntro: "Both clips below share the EXACT same frozen bass line. Focus on the upper harmony, melody, and multi-instrument accompaniment: which clip sounds more harmonious and musically coherent?",
+        trackCIntro: "Clips A and B share the EXACT same frozen bass line. Focus on the upper harmony, melody, and accompaniment: which arrangement sounds more musical and harmonious?",
+        syncHint: "Tip: Start either clip and click Sync Switch to toggle A↔B at the exact same timestamp",
+        syncBtn: "⚡ Sync Switch A ↔ B",
         cChoiceTitle: "Which arrangement is better? (Required)",
         cBetterA: "Clip A is Better",
         cTie: "About the Same (Tie)",
         cBetterB: "Clip B is Better",
         prevBtn: "← Previous",
         nextBtn: "Next →",
-        nextStageB: "Continue to Part 2 (Text-to-Music) →",
+        nextStageB: "Continue to Part 2 (Text Match) →",
         nextStageC: "Continue to Part 3 (Bass A/B) →",
-        finishBtn: "Finish Study & Auto-Submit →",
-        errListen: "Please listen to each clip on this page for at least 5 seconds before continuing.",
+        finishBtn: "Finish & Auto-Submit →",
+        kbdA: "Shortcuts: Space Play/Pause · ←/→ Scrub ±3s · Click waveform to seek",
+        kbdC: "Shortcuts: Space Play/Pause · A/B Instant Sync Switch · ←/→ Scrub ±3s",
+        errListen: "Please listen to each clip on this page for at least 5 seconds first.",
         errRate: "Please complete all required ratings / choices on this page.",
-        doneTitle: "🎉 Thank you! Evaluation Complete",
-        doneDesc: "You completed all 10 orchestral ratings, 4 text-to-music comparisons, and 4 bass harmonization pairs.",
-        uploadingMsg: "⏳ Automatically saving your anonymous responses, please wait…",
-        autoUploaded: "✅ Your anonymous ratings have been submitted and saved automatically! You may now close this page. Thank you!",
-        autoUploadFail: "⚠️ Automatic submission could not reach the server (network/firewall issue). Please try Retry Submit first, or use Copy/Download below:",
+        doneTitle: "Thank you! Study Complete",
+        doneDesc: "All anonymous ratings have been recorded for academic evaluation.",
+        statClips: "Clips Evaluated",
+        statAudioTime: "Audio Listened",
+        statElapsed: "Total Elapsed",
+        uploadingMsg: "⏳ Automatically submitting your anonymous responses…",
+        autoUploaded: "✅ Your anonymous ratings have been saved automatically! You may now close this page. Thank you!",
+        autoUploadFail: "⚠️ Automatic submission could not reach the server. Please click Retry or use Copy/Download below:",
         retryBtn: "🔄 Retry Automatic Submit",
-        backupSummary: "(Optional) View or save a local backup of your submission",
-        copyBtn: "📋 Copy Result Code (Fallback)",
-        copiedMsg: "✅ Copied to clipboard! Please paste and send it to the organizer.",
-        copyFallback: "Automatic copy was blocked by your browser. Please copy the text box below manually.",
-        downloadBtn: "💾 Download Result File (.json)",
+        backupSummary: "(Optional) View or download a local backup JSON",
+        copyBtn: "📋 Copy Result JSON",
+        copiedMsg: "✅ Copied to clipboard! Please paste and send to the organizer.",
+        copyFallback: "Clipboard blocked by browser. Please copy the text box manually.",
+        downloadBtn: "💾 Download Result (.json)",
         downloadedMsg: "✅ JSON file downloaded!",
-        rawSummaryLabel: "Anonymous Result JSON (compact single-line, contains no personal identity):",
-        backReview: "← Review Answers",
-        statTime: (m, s) => `Elapsed time: ${m}m ${s}s`,
-        statId: (id) => `Anonymous Submission ID: ${id}`
+        rawSummaryLabel: "Anonymous Result JSON (compact, zero personal info):",
+        backReview: "← Review Answers"
       }
     };
 
+    const ICON_PLAY = `<svg viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20"/></svg>`;
+    const ICON_PAUSE = `<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4.2" height="16" rx="1"/><rect x="13.8" y="4" width="4.2" height="16" rx="1"/></svg>`;
+
     let MANIFEST = null;
     let STATE = null;
+    let ACTIVE_AUDIO = null;
+    let PAGE_AUDIOS = new Map(); // clipId -> { audio, rafId, lastT, lastSaved }
+    let PREFETCH_POOL = [];
+    let CALIB_DONE = false;
 
     function shuffle(arr) {
       const a = arr.slice();
@@ -893,35 +1317,43 @@
     }
 
     function genSubmissionId() {
-      const now = new Date();
-      const d = now.toISOString().slice(0, 10).replace(/-/g, "");
+      const d = new Date().toISOString().slice(0, 10).replace(/-/g, "");
       const rand = Math.random().toString(36).slice(2, 8);
-      return `sub_${d}_${rand}`;
+      return `sub2_${d}_${rand}`;
     }
 
     function formatInst(name, lang) {
-      if (lang === "zh" && INST_ZH[name]) {
-        return `${INST_ZH[name]} (${name})`;
-      }
+      if (lang === "zh" && INST_ZH[name]) return `${INST_ZH[name]}`;
       return name;
     }
 
+    function fmtTime(sec) {
+      if (!isFinite(sec) || sec < 0) sec = 0;
+      const s = Math.floor(sec);
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
     function buildFreshAssignment(manifest) {
-      // Track A: draw EXACTLY 2 distinct clips from each of the 5 opaque shuffled buckets = 10 balanced clips
+      // Track A: EXACTLY 2 distinct clips from each of 6 opaque buckets = 12 balanced clips
       const aClips = [];
       for (const bucket of manifest.track_a_buckets) {
-        const picked = shuffle(bucket).slice(0, 2);
-        aClips.push(...picked);
+        aClips.push(...shuffle(bucket).slice(0, 2));
       }
       const trackA = shuffle(aClips);
 
-      // Track B: draw 4 prompts out of 10, shuffle A/B/C clips inside each prompt
-      const trackB = shuffle(manifest.track_b).slice(0, 4).map(grp => ({
+      // Track B: 3 prompts out of 12, each with 4 shuffled candidates (A/B/C/D) = 12 clips
+      const trackB = shuffle(manifest.track_b).slice(0, 3).map(grp => ({
         ...grp,
         clips: shuffle(grp.clips)
       }));
 
-      // Track C: draw 4 pairs out of 8, shuffle A/B inside each pair
+      // Track C: 4 pairs out of 8, each with shuffled A/B = 8 clips
       const trackC = shuffle(manifest.track_c).slice(0, 4).map(pair => ({
         ...pair,
         clips: shuffle(pair.clips)
@@ -933,7 +1365,7 @@
     function initDefaultState() {
       return {
         lang: "zh",
-        stage: "welcome", // welcome | track_a | track_b | track_c | done
+        stage: "welcome",
         idxA: 0,
         idxB: 0,
         idxC: 0,
@@ -943,25 +1375,23 @@
         uploaded: false,
         participant: { music_years: "", device: "", tag: "" },
         assignment: null,
-        listened: {}, // clipId -> accumulated seconds played
-        ansA: {}, // clipId -> { harmony, coherence, orchestration, overall }
-        ansB: {}, // groupId -> { best_id, ratings: { clipId: { alignment, quality } } }
-        ansC: {}  // pairId -> choice_id ("tie" or clipId)
+        listened: {},
+        ansA: {},
+        ansB: {},
+        ansC: {}
       };
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE));
-      } catch (e) {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); } catch (e) {}
     }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.submissionId) return parsed;
+          const p = JSON.parse(raw);
+          if (p && p.submissionId) return p;
         }
       } catch (e) {}
       return initDefaultState();
@@ -970,7 +1400,7 @@
     function t() { return TEXT[STATE.lang] || TEXT.zh; }
 
     function totalSteps() {
-      if (!STATE.assignment) return 18;
+      if (!STATE.assignment) return 19;
       return STATE.assignment.trackA.length + STATE.assignment.trackB.length + STATE.assignment.trackC.length;
     }
 
@@ -1024,64 +1454,94 @@
         const pct = Math.round((100 * done) / Math.max(1, tot));
         document.getElementById("progress-fill").style.width = `${pct}%`;
         document.getElementById("progress-pct").textContent = `${done}/${tot} (${pct}%)`;
-        const stageText =
-          STATE.stage === "track_a" ? T.stageA :
-          STATE.stage === "track_b" ? T.stageB :
-          STATE.stage === "track_c" ? T.stageC : T.stageDone;
-        document.getElementById("progress-stage").textContent = stageText;
+
+        const order = ["track_a", "track_b", "track_c"];
+        const curIdx = STATE.stage === "done" ? 3 : order.indexOf(STATE.stage);
+        const crumbsHtml = T.crumbs.map((lbl, i) => {
+          const cls = i < curIdx ? "done" : (i === curIdx ? "active" : "");
+          return `<span class="crumb ${cls}">${i < curIdx ? "✓ " : ""}${lbl}</span>`;
+        }).join("");
+        document.getElementById("stage-crumbs").innerHTML = crumbsHtml;
       }
     }
 
-    function stopAllAudioExcept(activeEl) {
-      document.querySelectorAll("audio").forEach(el => {
-        if (el !== activeEl && !el.paused) el.pause();
-      });
+    // ==================== CALIBRATION CHIME (Web Audio API) ====================
+    window.playCalibChime = function() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const freqs = [261.63, 329.63, 392.00, 493.88, 587.33]; // Warm Cmaj9 arpeggio
+        const now = ctx.currentTime;
+        freqs.forEach((f, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(f, now + idx * 0.12);
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.11, now + idx * 0.12 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.12 + 1.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.12);
+          osc.stop(now + idx * 0.12 + 1.4);
+        });
+        CALIB_DONE = true;
+        const btn = document.getElementById("calib-btn");
+        if (btn) {
+          btn.className = "calib-btn ok";
+          btn.textContent = t().calibOk;
+        }
+      } catch (e) {}
+    };
+
+    // ==================== STUDIO WAVEFORM AUDIO ENGINE ====================
+    function teardownPageAudios() {
+      for (const [, rec] of PAGE_AUDIOS.entries()) {
+        if (rec.rafId) cancelAnimationFrame(rec.rafId);
+        try {
+          rec.audio.pause();
+          rec.audio.src = "";
+        } catch (e) {}
+      }
+      PAGE_AUDIOS.clear();
+      ACTIVE_AUDIO = null;
     }
 
-    function bindAudioTrackers() {
-      document.querySelectorAll("audio[data-clip-id]").forEach(el => {
-        const cid = el.getAttribute("data-clip-id");
-        let lastT = null;
-        let lastSaved = STATE.listened[cid] || 0;
+    function stopOtherAudios(keepCid) {
+      for (const [cid, rec] of PAGE_AUDIOS.entries()) {
+        if (cid !== keepCid && !rec.audio.paused) {
+          rec.audio.pause();
+        }
+      }
+    }
 
-        el.addEventListener("play", () => {
-          stopAllAudioExcept(el);
-          lastT = el.currentTime;
-        });
-        el.addEventListener("seeking", () => {
-          lastT = el.currentTime;
-        });
-        el.addEventListener("pause", () => {
-          lastT = null;
-          saveState();
-        });
-        el.addEventListener("ended", () => {
-          lastT = null;
-          if ((STATE.listened[cid] || 0) < MIN_LISTEN_SEC && el.duration && el.duration >= MIN_LISTEN_SEC) {
-            // Only credited naturally via timeupdate; ended ensures save
-          }
-          saveState();
-          refreshListenChips();
-        });
-        el.addEventListener("timeupdate", () => {
-          if (el.paused) return;
-          const cur = el.currentTime;
-          if (lastT !== null) {
-            const dt = cur - lastT;
-            if (dt > 0 && dt < 1.5) {
-              STATE.listened[cid] = (STATE.listened[cid] || 0) + dt;
-              if (STATE.listened[cid] - lastSaved >= 1.0 || (lastSaved < MIN_LISTEN_SEC && STATE.listened[cid] >= MIN_LISTEN_SEC)) {
-                lastSaved = STATE.listened[cid];
-                saveState();
-                refreshStepPills();
-                updateChrome();
-              }
-              refreshListenChip(cid);
-            }
-          }
-          lastT = cur;
-        });
+    function updatePlayerVisuals(cid) {
+      const rec = PAGE_AUDIOS.get(cid);
+      if (!rec) return;
+      const el = document.querySelector(`.wave-player[data-cid="${cid}"]`);
+      if (!el) return;
+      const a = rec.audio;
+      const dur = (isFinite(a.duration) && a.duration > 0) ? a.duration : rec.fallbackDur;
+      const ratio = dur > 0 ? Math.min(1, Math.max(0, a.currentTime / dur)) : 0;
+
+      const bars = el.querySelectorAll(".wave-bar");
+      const cutoff = Math.floor(ratio * bars.length);
+      bars.forEach((b, i) => {
+        b.classList.toggle("played", i < cutoff || (ratio >= 0.995));
       });
+
+      const tEl = el.querySelector("[data-time-cur]");
+      const dEl = el.querySelector("[data-time-dur]");
+      if (tEl) tEl.textContent = fmtTime(a.currentTime);
+      if (dEl) dEl.textContent = fmtTime(dur);
+
+      const isPlaying = !a.paused && !a.ended;
+      el.classList.toggle("playing", isPlaying);
+      const pbtn = el.querySelector(".play-btn");
+      if (pbtn) pbtn.innerHTML = isPlaying ? ICON_PAUSE : ICON_PLAY;
+
+      const card = el.closest(".candidate-card");
+      if (card) card.classList.toggle("active-play", isPlaying);
     }
 
     function refreshListenChip(cid) {
@@ -1098,36 +1558,223 @@
       }
     }
 
-    function refreshListenChips() {
-      document.querySelectorAll("[data-listen-chip]").forEach(el => {
-        refreshListenChip(el.getAttribute("data-listen-chip"));
+    function attachWaveformPlayers() {
+      teardownPageAudios();
+      document.querySelectorAll(".wave-player[data-cid]").forEach(el => {
+        const cid = el.getAttribute("data-cid");
+        const src = el.getAttribute("data-src");
+        const fallbackDur = Number(el.getAttribute("data-dur")) || 22.0;
+        const audio = new Audio(src);
+        audio.preload = "auto";
+        audio.setAttribute("playsinline", "");
+
+        const rec = {
+          audio,
+          fallbackDur,
+          rafId: null,
+          lastT: null,
+          lastSaved: STATE.listened[cid] || 0
+        };
+        PAGE_AUDIOS.set(cid, rec);
+
+        function tick() {
+          if (!audio.paused && !audio.ended) {
+            const cur = audio.currentTime;
+            if (rec.lastT !== null) {
+              const dt = cur - rec.lastT;
+              if (dt > 0 && dt < 1.0) {
+                STATE.listened[cid] = (STATE.listened[cid] || 0) + dt;
+                if (STATE.listened[cid] - rec.lastSaved >= 0.8 || (rec.lastSaved < MIN_LISTEN_SEC && STATE.listened[cid] >= MIN_LISTEN_SEC)) {
+                  rec.lastSaved = STATE.listened[cid];
+                  saveState();
+                  refreshStepPills();
+                  updateChrome();
+                }
+                refreshListenChip(cid);
+              }
+            }
+            rec.lastT = cur;
+            updatePlayerVisuals(cid);
+            rec.rafId = requestAnimationFrame(tick);
+          } else {
+            rec.rafId = null;
+          }
+        }
+
+        audio.addEventListener("loadedmetadata", () => updatePlayerVisuals(cid));
+        audio.addEventListener("play", () => {
+          stopOtherAudios(cid);
+          ACTIVE_AUDIO = cid;
+          rec.lastT = audio.currentTime;
+          updatePlayerVisuals(cid);
+          if (!rec.rafId) rec.rafId = requestAnimationFrame(tick);
+        });
+        audio.addEventListener("pause", () => {
+          rec.lastT = null;
+          if (rec.rafId) { cancelAnimationFrame(rec.rafId); rec.rafId = null; }
+          saveState();
+          updatePlayerVisuals(cid);
+        });
+        audio.addEventListener("ended", () => {
+          rec.lastT = null;
+          if (rec.rafId) { cancelAnimationFrame(rec.rafId); rec.rafId = null; }
+          saveState();
+          refreshListenChip(cid);
+          refreshStepPills();
+          updateChrome();
+          updatePlayerVisuals(cid);
+        });
+
+        // Play/Pause button
+        const pbtn = el.querySelector(".play-btn");
+        if (pbtn) {
+          pbtn.addEventListener("click", () => {
+            if (audio.paused) {
+              if (audio.ended) audio.currentTime = 0;
+              audio.play().catch(() => {});
+            } else {
+              audio.pause();
+            }
+          });
+        }
+
+        // Interactive waveform click/drag scrub
+        const barsEl = el.querySelector(".wave-bars");
+        if (barsEl) {
+          let dragging = false;
+          const seekFromEvent = (ev) => {
+            const rect = barsEl.getBoundingClientRect();
+            const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+            const frac = Math.min(1, Math.max(0, (clientX - rect.left) / Math.max(1, rect.width)));
+            const dur = (isFinite(audio.duration) && audio.duration > 0) ? audio.duration : fallbackDur;
+            audio.currentTime = frac * dur;
+            rec.lastT = audio.currentTime;
+            updatePlayerVisuals(cid);
+          };
+          barsEl.addEventListener("pointerdown", (ev) => {
+            dragging = true;
+            barsEl.setPointerCapture(ev.pointerId);
+            seekFromEvent(ev);
+          });
+          barsEl.addEventListener("pointermove", (ev) => {
+            if (dragging) seekFromEvent(ev);
+          });
+          barsEl.addEventListener("pointerup", () => { dragging = false; });
+          barsEl.addEventListener("pointercancel", () => { dragging = false; });
+        }
+
+        updatePlayerVisuals(cid);
+      });
+
+      prefetchNextStepAudio();
+    }
+
+    function prefetchNextStepAudio() {
+      PREFETCH_POOL = [];
+      if (!STATE.assignment) return;
+      const urls = [];
+      if (STATE.stage === "track_a" && STATE.idxA + 1 < STATE.assignment.trackA.length) {
+        urls.push(STATE.assignment.trackA[STATE.idxA + 1].audio);
+      } else if (STATE.stage === "track_b" && STATE.idxB + 1 < STATE.assignment.trackB.length) {
+        STATE.assignment.trackB[STATE.idxB + 1].clips.forEach(c => urls.push(c.audio));
+      } else if (STATE.stage === "track_c" && STATE.idxC + 1 < STATE.assignment.trackC.length) {
+        STATE.assignment.trackC[STATE.idxC + 1].clips.forEach(c => urls.push(c.audio));
+      }
+      urls.forEach(u => {
+        const a = new Audio();
+        a.preload = "auto";
+        a.src = u;
+        PREFETCH_POOL.push(a);
       });
     }
 
-    function renderAudioBox(clip, title) {
+    // Track C Studio Sync A <-> B instant switch at exact same timestamp
+    window.syncSwitchAB = function(forceTarget) {
+      if (STATE.stage !== "track_c") return;
+      const pair = STATE.assignment.trackC[STATE.idxC];
+      const [clipA, clipB] = pair.clips;
+      const recA = PAGE_AUDIOS.get(clipA.id);
+      const recB = PAGE_AUDIOS.get(clipB.id);
+      if (!recA || !recB) return;
+
+      let targetCid, fromRec, toRec;
+      if (forceTarget === "A") {
+        if (!recA.audio.paused) return;
+        targetCid = clipA.id;
+        fromRec = !recB.audio.paused ? recB : null;
+        toRec = recA;
+      } else if (forceTarget === "B") {
+        if (!recB.audio.paused) return;
+        targetCid = clipB.id;
+        fromRec = !recA.audio.paused ? recA : null;
+        toRec = recB;
+      } else if (!recA.audio.paused) {
+        targetCid = clipB.id; fromRec = recA; toRec = recB;
+      } else if (!recB.audio.paused) {
+        targetCid = clipA.id; fromRec = recB; toRec = recA;
+      } else {
+        if (recA.audio.ended) recA.audio.currentTime = 0;
+        recA.audio.play().catch(() => {});
+        return;
+      }
+
+      if (fromRec) {
+        const syncTime = fromRec.audio.currentTime;
+        fromRec.audio.pause();
+        const targetDur = (isFinite(toRec.audio.duration) && toRec.audio.duration > 0) ? toRec.audio.duration : toRec.fallbackDur;
+        toRec.audio.currentTime = Math.min(syncTime, Math.max(0, targetDur - 0.25));
+      } else if (toRec.audio.ended) {
+        toRec.audio.currentTime = 0;
+      }
+      toRec.lastT = toRec.audio.currentTime;
+      toRec.audio.play().catch(() => {});
+      updatePlayerVisuals(targetCid);
+    };
+
+    function renderWaveformPlayer(clip, title, badgeLetter, compact = false) {
       const T = t();
       const s = STATE.listened[clip.id] || 0;
       const ok = s >= MIN_LISTEN_SEC;
+      const rawPeaks = Array.isArray(clip.peaks) && clip.peaks.length ? clip.peaks : Array(48).fill(35);
+      // Downsample slightly on compact 2x2 cards for crispness
+      const peaks = compact ? rawPeaks.filter((_, i) => i % 2 === 0 || rawPeaks.length <= 40) : rawPeaks;
+      const dur = clip.duration || 22.0;
+
       return `
-        <div class="audio-panel">
-          <div class="audio-header">
-            <span class="audio-title">🎵 ${title}</span>
+        <div class="wave-player ${compact ? "compact" : ""}" data-cid="${clip.id}" data-src="${clip.audio}" data-dur="${dur}">
+          <div class="wave-top">
+            <div class="wave-title-wrap">
+              ${badgeLetter ? `<span class="wave-badge-letter">${badgeLetter}</span>` : ""}
+              <span class="wave-title">${title}</span>
+              <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+            </div>
             <span class="listen-chip ${ok ? "ok" : ""}" data-listen-chip="${clip.id}">
               ${ok ? `${T.listenedOk} (${Math.min(99, s).toFixed(0)}s)` : T.listenedWait(s)}
             </span>
           </div>
-          <audio controls preload="metadata" playsinline data-clip-id="${clip.id}" src="${clip.audio}"></audio>
+          <div class="wave-controls">
+            <button type="button" class="play-btn" aria-label="Play or pause">${ICON_PLAY}</button>
+            <div class="wave-track-wrap">
+              <div class="wave-bars" role="slider" aria-label="Audio waveform seek bar">
+                ${peaks.map(p => `<div class="wave-bar" style="height:${Math.max(12, Math.min(100, p))}%"></div>`).join("")}
+              </div>
+              <div class="wave-meta">
+                <span data-time-cur>00:00</span>
+                <span data-time-dur>${fmtTime(dur)}</span>
+              </div>
+            </div>
+          </div>
         </div>
       `;
     }
 
-    function renderScaleButtons(groupKey, currentVal, onClickExpr) {
+    function renderScaleButtons(groupKey, currentVal, onClickExpr, compact = false) {
       const labels = t().scaleLabels;
       return `
-        <div class="scale-row" data-scale-group="${groupKey}">
+        <div class="${compact ? "mini-scale" : "scale-row"}" data-scale-group="${groupKey}">
           ${[1, 2, 3, 4, 5].map(v => `
             <button type="button" class="scale-btn ${Number(currentVal) === v ? "selected" : ""}"
-                    data-val="${v}"
+                    data-val="${v}" title="${v} - ${labels[v - 1]}"
                     onclick="${onClickExpr}(${v})">
               <span class="num">${v}</span>
               <span class="lbl">${labels[v - 1]}</span>
@@ -1143,6 +1790,8 @@
       row.querySelectorAll(".scale-btn").forEach(btn => {
         btn.classList.toggle("selected", Number(btn.getAttribute("data-val")) === Number(val));
       });
+      const parent = row.closest(".likert-row");
+      if (parent) parent.classList.add("rated");
     }
 
     function clearErr() {
@@ -1152,11 +1801,9 @@
 
     function refreshStepPills() {
       if (!STATE.assignment) return;
-      const pills = document.querySelectorAll(".step-pill[data-step-idx]");
-      pills.forEach(p => {
+      document.querySelectorAll(".step-pill[data-step-idx]").forEach(p => {
         const i = Number(p.getAttribute("data-step-idx"));
-        let active = false;
-        let done = false;
+        let active = false, done = false;
         if (STATE.stage === "track_a") {
           active = i === STATE.idxA;
           done = isItemAComplete(STATE.assignment.trackA[i].id);
@@ -1176,7 +1823,7 @@
       const endMs = STATE.submittedAt ? Date.parse(STATE.submittedAt) : Date.now();
       const durSec = Math.max(1, Math.round((endMs - startMs) / 1000));
       return {
-        schema_version: "1.0",
+        schema_version: "2.0",
         submission_id: STATE.submissionId,
         submitted_at: STATE.submittedAt || new Date().toISOString(),
         duration_sec: durSec,
@@ -1185,16 +1832,19 @@
           device: STATE.participant.device,
           tag: (STATE.participant.tag || "").trim()
         },
-        track_a: STATE.assignment.trackA.map(c => ({
+        track_a: STATE.assignment.trackA.map((c, pos) => ({
           id: c.id,
+          order_pos: pos,
           harmony: STATE.ansA[c.id].harmony,
           coherence: STATE.ansA[c.id].coherence,
           orchestration: STATE.ansA[c.id].orchestration,
           overall: STATE.ansA[c.id].overall,
           listened_sec: Number((STATE.listened[c.id] || 0).toFixed(1))
         })),
-        track_b: STATE.assignment.trackB.map(g => ({
+        track_b: STATE.assignment.trackB.map((g, pos) => ({
           group_id: g.group_id,
+          order_pos: pos,
+          order_shown: g.clips.map(c => c.id),
           best_id: STATE.ansB[g.group_id].best_id,
           ratings: g.clips.map(c => ({
             id: c.id,
@@ -1203,8 +1853,10 @@
             listened_sec: Number((STATE.listened[c.id] || 0).toFixed(1))
           }))
         })),
-        track_c: STATE.assignment.trackC.map(p => ({
+        track_c: STATE.assignment.trackC.map((p, pos) => ({
           pair_id: p.pair_id,
+          order_pos: pos,
+          order_shown: p.clips.map(c => c.id),
           choice_id: STATE.ansC[p.pair_id],
           listened_sec: Object.fromEntries(
             p.clips.map(c => [c.id, Number((STATE.listened[c.id] || 0).toFixed(1))])
@@ -1221,28 +1873,37 @@
       const hasProgress = !!(STATE.assignment && countCompletedSteps() > 0);
       return `
         <div class="card">
+          <div class="eyebrow">${T.eyebrow}</div>
           <h1>${T.welcomeTitle}</h1>
           <p>${T.welcomeDesc}</p>
           <div class="badge-row">
             <span class="badge">${T.badgeTime}</span>
             <span class="badge teal">${T.badgeHeadphone}</span>
             <span class="badge">${T.badgeBlind}</span>
-            <span class="badge terra">${T.badgeSave}</span>
+            <span class="badge gold">${T.badgeSave}</span>
           </div>
           ${hasProgress ? `<div class="notice-box teal">${T.resumeNotice}</div>` : ""}
+
+          <div class="calib-bar">
+            <div class="calib-info"><b>${T.calibTitle}</b><br/><span>${T.calibSub}</span></div>
+            <button type="button" id="calib-btn" class="calib-btn ${CALIB_DONE ? "ok" : ""}" onclick="playCalibChime()">
+              ${CALIB_DONE ? T.calibOk : T.calibBtn}
+            </button>
+          </div>
+
           <div class="part-grid">
             <div class="part-box">
-              <div class="tag">${T.part1Tag}</div>
+              <div class="num-tag">${T.part1Tag}</div>
               <div class="name">${T.part1Name}</div>
               <div class="desc">${T.part1Desc}</div>
             </div>
             <div class="part-box">
-              <div class="tag">${T.part2Tag}</div>
+              <div class="num-tag">${T.part2Tag}</div>
               <div class="name">${T.part2Name}</div>
               <div class="desc">${T.part2Desc}</div>
             </div>
             <div class="part-box">
-              <div class="tag">${T.part3Tag}</div>
+              <div class="num-tag">${T.part3Tag}</div>
               <div class="name">${T.part3Name}</div>
               <div class="desc">${T.part3Desc}</div>
             </div>
@@ -1281,7 +1942,7 @@
           </div>
 
           <div class="nav-bar" style="justify-content:flex-end">
-            <button type="button" class="btn btn-primary" ${canStart ? "" : "disabled"} onclick="startStudy()">
+            <button type="button" class="btn btn-teal" ${canStart ? "" : "disabled"} onclick="startStudy()">
               ${T.startBtn}
             </button>
           </div>
@@ -1302,19 +1963,21 @@
           <div class="step-pills">
             ${list.map((c, i) => `
               <button type="button" class="step-pill ${i === idx ? "active" : (isItemAComplete(c.id) ? "done" : "")}"
-                      data-step-idx="${i}"
-                      onclick="jumpA(${i})">${i + 1}</button>
+                      data-step-idx="${i}" onclick="jumpA(${i})">${i + 1}</button>
             `).join("")}
           </div>
           <h2>${T.stageA} (${idx + 1} / ${list.length})</h2>
-          ${renderAudioBox(clip, `${T.clipLabel} #${idx + 1}`)}
+          ${renderWaveformPlayer(clip, `${T.clipLabel} #${idx + 1}`, `#${idx + 1}`, false)}
 
           <div class="likert-list">
             ${T.dimsA.map(dim => `
-              <div class="likert-row">
-                <div class="likert-head"><span class="likert-name">${dim.n}</span></div>
+              <div class="likert-row ${ans[dim.k] ? "rated" : ""}">
+                <div class="likert-head">
+                  <span class="likert-name">${dim.n}</span>
+                  <span class="likert-check">✓</span>
+                </div>
                 <div class="likert-desc">${dim.d}</div>
-                ${renderScaleButtons(`a_${dim.k}`, ans[dim.k], `rateA_${dim.k}`)}
+                ${renderScaleButtons(`a_${dim.k}`, ans[dim.k], `rateA_${dim.k}`, false)}
               </div>
             `).join("")}
           </div>
@@ -1326,6 +1989,7 @@
               ${isLast ? T.nextStageB : T.nextBtn}
             </button>
           </div>
+          <div class="kbd-hint">${T.kbdA}</div>
         </div>
       `;
     }
@@ -1339,11 +2003,12 @@
       const capZh = freshGrp.caption_zh || "";
       const ans = STATE.ansB[grp.group_id] || { best_id: "", ratings: {} };
       const isLast = idx === list.length - 1;
-      const letters = ["A", "B", "C"];
+      const letters = ["A", "B", "C", "D", "E", "F"];
+      const gridChoiceCls = grp.clips.length === 5 ? "choice-grid-5" : "choice-grid-4";
 
       const captionBlock = (STATE.lang === "zh" && capZh)
         ? `<div class="prompt-caption">“${escapeHtml(capZh)}”</div>
-           <div class="prompt-caption-en">原文：${escapeHtml(grp.caption)}</div>`
+           <div class="prompt-caption-en">${escapeHtml(grp.caption)}</div>`
         : `<div class="prompt-caption">“${escapeHtml(grp.caption)}”</div>`;
 
       return `
@@ -1351,8 +2016,7 @@
           <div class="step-pills">
             ${list.map((g, i) => `
               <button type="button" class="step-pill ${i === idx ? "active" : (isItemBComplete(g) ? "done" : "")}"
-                      data-step-idx="${i}"
-                      onclick="jumpB(${i})">B${i + 1}</button>
+                      data-step-idx="${i}" onclick="jumpB(${i})">B${i + 1}</button>
             `).join("")}
           </div>
           <h2>${T.stageB} (${idx + 1} / ${list.length})</h2>
@@ -1368,31 +2032,35 @@
             </div>
           </div>
 
-          ${grp.clips.map((c, ci) => {
-            const L = letters[ci];
-            const cr = (ans.ratings && ans.ratings[c.id]) || {};
-            return `
-              <div class="candidate-card">
-                ${renderAudioBox(c, `${T.candPrefix} ${L}`)}
-                <div class="likert-list">
-                  <div class="likert-row">
-                    <div class="likert-head"><span class="likert-name">${L} · ${T.dimAlign}</span></div>
-                    <div class="likert-desc">${T.dimAlignDesc}</div>
-                    ${renderScaleButtons(`b_align_${ci}`, cr.alignment, `rateB_align_${ci}`)}
+          <div class="cand-grid-4">
+            ${grp.clips.map((c, ci) => {
+              const L = letters[ci];
+              const cr = (ans.ratings && ans.ratings[c.id]) || {};
+              return `
+                <div class="candidate-card">
+                  ${renderWaveformPlayer(c, `${T.candPrefix} ${L}`, L, true)}
+                  <div class="mini-rate-row">
+                    <div class="mini-rate-head">
+                      <span class="mini-rate-label">${T.dimAlign}</span>
+                      <span class="mini-rate-hint">${T.dimAlignHint}</span>
+                    </div>
+                    ${renderScaleButtons(`b_align_${ci}`, cr.alignment, `rateB_align_${ci}`, true)}
                   </div>
-                  <div class="likert-row">
-                    <div class="likert-head"><span class="likert-name">${L} · ${T.dimQual}</span></div>
-                    <div class="likert-desc">${T.dimQualDesc}</div>
-                    ${renderScaleButtons(`b_qual_${ci}`, cr.quality, `rateB_qual_${ci}`)}
+                  <div class="mini-rate-row">
+                    <div class="mini-rate-head">
+                      <span class="mini-rate-label">${T.dimQual}</span>
+                      <span class="mini-rate-hint">${T.dimQualHint}</span>
+                    </div>
+                    ${renderScaleButtons(`b_qual_${ci}`, cr.quality, `rateB_qual_${ci}`, true)}
                   </div>
                 </div>
-              </div>
-            `;
-          }).join("")}
+              `;
+            }).join("")}
+          </div>
 
-          <div class="likert-row" style="border-color:#b7ded2; background:#f8fcfb;">
-            <div class="likert-head"><span class="likert-name">★ ${T.bestQuestion}</span></div>
-            <div class="choice-grid-3" id="b-best-group">
+          <div class="verdict-box">
+            <div class="verdict-title">★ ${T.bestQuestion}</div>
+            <div class="${gridChoiceCls}" id="b-best-group">
               ${grp.clips.map((c, ci) => `
                 <button type="button" class="choice-btn ${ans.best_id === c.id ? "selected" : ""}"
                         data-best-id="${c.id}"
@@ -1408,6 +2076,7 @@
               ${isLast ? T.nextStageC : T.nextBtn}
             </button>
           </div>
+          <div class="kbd-hint">${T.kbdA}</div>
         </div>
       `;
     }
@@ -1426,25 +2095,29 @@
           <div class="step-pills">
             ${list.map((p, i) => `
               <button type="button" class="step-pill ${i === idx ? "active" : (isItemCComplete(p) ? "done" : "")}"
-                      data-step-idx="${i}"
-                      onclick="jumpC(${i})">C${i + 1}</button>
+                      data-step-idx="${i}" onclick="jumpC(${i})">C${i + 1}</button>
             `).join("")}
           </div>
           <h2>${T.stageC} (${idx + 1} / ${list.length})</h2>
           <div class="notice-box">${T.trackCIntro}</div>
 
-          <div class="pair-grid">
-            ${renderAudioBox(clipA, `${T.candPrefix} A`)}
-            ${renderAudioBox(clipB, `${T.candPrefix} B`)}
+          <div class="sync-bar">
+            <span class="sync-desc">${T.syncHint}</span>
+            <button type="button" class="sync-btn" onclick="syncSwitchAB()">${T.syncBtn}</button>
           </div>
 
-          <div class="likert-row" style="border-color:#b7ded2; background:#f8fcfb;">
-            <div class="likert-head"><span class="likert-name">★ ${T.cChoiceTitle}</span></div>
+          <div class="pair-grid">
+            ${renderWaveformPlayer(clipA, `${T.candPrefix} A`, "A", false)}
+            ${renderWaveformPlayer(clipB, `${T.candPrefix} B`, "B", false)}
+          </div>
+
+          <div class="verdict-box">
+            <div class="verdict-title">★ ${T.cChoiceTitle}</div>
             <div class="choice-grid-3" id="c-choice-group">
               <button type="button" class="choice-btn ${choice === clipA.id ? "selected" : ""}"
                       data-choice-id="${clipA.id}"
                       onclick="pickC('${clipA.id}')">${T.cBetterA}</button>
-              <button type="button" class="choice-btn terra ${choice === "tie" ? "selected" : ""}"
+              <button type="button" class="choice-btn neutral ${choice === "tie" ? "selected" : ""}"
                       data-choice-id="tie"
                       onclick="pickC('tie')">${T.cTie}</button>
               <button type="button" class="choice-btn ${choice === clipB.id ? "selected" : ""}"
@@ -1460,6 +2133,7 @@
               ${isLast ? T.finishBtn : T.nextBtn}
             </button>
           </div>
+          <div class="kbd-hint">${T.kbdC}</div>
         </div>
       `;
     }
@@ -1470,17 +2144,34 @@
       const compactJson = JSON.stringify(payload);
       const mins = Math.floor(payload.duration_sec / 60);
       const secs = payload.duration_sec % 60;
+      const totClips = payload.track_a.length + payload.track_b.reduce((a, g) => a + g.ratings.length, 0) + payload.track_c.length * 2;
+      const totListened = Object.values(STATE.listened || {}).reduce((a, b) => a + b, 0);
+      const lMin = Math.floor(totListened / 60);
+      const lSec = Math.round(totListened % 60);
+
       const statusHtml = STATE.uploaded
         ? `<div class="notice-box teal" style="font-size:15px; font-weight:700; padding:16px;">${T.autoUploaded}</div>`
         : `<div class="notice-box" style="font-size:14.5px; font-weight:600; padding:14px;">${T.uploadingMsg}</div>`;
 
       return `
         <div class="card">
+          <div class="eyebrow">SUBMISSION RECEIPT · ${escapeHtml(payload.submission_id)}</div>
           <h1>${T.doneTitle}</h1>
           <p>${T.doneDesc}</p>
-          <div class="badge-row">
-            <span class="badge teal">${T.statId(payload.submission_id)}</span>
-            <span class="badge">${T.statTime(mins, secs)}</span>
+
+          <div class="receipt-grid">
+            <div class="receipt-stat">
+              <div class="val">${totClips}</div>
+              <div class="lbl">${T.statClips}</div>
+            </div>
+            <div class="receipt-stat">
+              <div class="val">${lMin}m ${String(lSec).padStart(2, "0")}s</div>
+              <div class="lbl">${T.statAudioTime}</div>
+            </div>
+            <div class="receipt-stat">
+              <div class="val">${mins}m ${String(secs).padStart(2, "0")}s</div>
+              <div class="lbl">${T.statElapsed}</div>
+            </div>
           </div>
 
           <div id="upload-status">${statusHtml}</div>
@@ -1517,10 +2208,6 @@
       `;
     }
 
-    function escapeHtml(s) {
-      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    }
-
     function showErr(msg) {
       const el = document.getElementById("err-banner");
       if (el) {
@@ -1531,6 +2218,7 @@
     }
 
     function render() {
+      teardownPageAudios();
       updateChrome();
       const app = document.getElementById("app");
       if (STATE.stage === "welcome") app.innerHTML = renderWelcome();
@@ -1541,8 +2229,8 @@
         app.innerHTML = renderDone();
         maybeAutoUpload();
       }
-      bindAudioTrackers();
-      window.scrollTo(0, 0);
+      attachWaveformPlayers();
+      window.scrollTo({ top: 0, behavior: "instant" });
     }
 
     // ==================== ACTIONS ====================
@@ -1566,7 +2254,6 @@
       render();
     };
 
-    // Track A rating handlers (update in-place so audio playback is NEVER interrupted!)
     ["harmony", "coherence", "orchestration", "overall"].forEach(dim => {
       window[`rateA_${dim}`] = function(val) {
         const clip = STATE.assignment.trackA[STATE.idxA];
@@ -1594,7 +2281,6 @@
       if (STATE.idxA < STATE.assignment.trackA.length - 1) {
         STATE.idxA++;
       } else {
-        // Verify all Track A items completed before advancing stage
         const miss = STATE.assignment.trackA.findIndex(c => !isItemAComplete(c.id));
         if (miss !== -1) {
           STATE.idxA = miss;
@@ -1607,8 +2293,7 @@
       saveState(); render();
     };
 
-    // Track B rating handlers (update in-place without interrupting playback)
-    [0, 1, 2].forEach(ci => {
+    [0, 1, 2, 3, 4, 5].forEach(ci => {
       window[`rateB_align_${ci}`] = function(val) {
         const grp = STATE.assignment.trackB[STATE.idxB];
         const cid = grp.clips[ci].id;
@@ -1682,7 +2367,6 @@
       saveState(); render();
     };
 
-    // Track C handlers (update in-place without interrupting playback)
     window.pickC = function(choiceId) {
       const pair = STATE.assignment.trackC[STATE.idxC];
       STATE.ansC[pair.pair_id] = choiceId;
@@ -1731,31 +2415,63 @@
       saveState(); render();
     };
 
+    // Keyboard shortcuts (Space play/pause, Left/Right scrub ±3s, A/B sync switch on Track C)
+    document.addEventListener("keydown", (ev) => {
+      if (ev.target && (ev.target.tagName === "INPUT" || ev.target.tagName === "TEXTAREA")) return;
+      if (STATE.stage !== "track_a" && STATE.stage !== "track_b" && STATE.stage !== "track_c") return;
+
+      if (ev.code === "Space") {
+        ev.preventDefault();
+        const cid = ACTIVE_AUDIO || PAGE_AUDIOS.keys().next().value;
+        if (!cid) return;
+        const rec = PAGE_AUDIOS.get(cid);
+        if (!rec) return;
+        if (rec.audio.paused) {
+          if (rec.audio.ended) rec.audio.currentTime = 0;
+          rec.audio.play().catch(() => {});
+        } else {
+          rec.audio.pause();
+        }
+      } else if (ev.code === "ArrowRight" || ev.code === "ArrowLeft") {
+        const cid = ACTIVE_AUDIO || PAGE_AUDIOS.keys().next().value;
+        const rec = cid && PAGE_AUDIOS.get(cid);
+        if (!rec) return;
+        ev.preventDefault();
+        const delta = ev.code === "ArrowRight" ? 3 : -3;
+        const dur = (isFinite(rec.audio.duration) && rec.audio.duration > 0) ? rec.audio.duration : rec.fallbackDur;
+        rec.audio.currentTime = Math.min(dur, Math.max(0, rec.audio.currentTime + delta));
+        rec.lastT = rec.audio.currentTime;
+        updatePlayerVisuals(cid);
+      } else if (STATE.stage === "track_c" && (ev.key === "a" || ev.key === "A")) {
+        syncSwitchAB("A");
+      } else if (STATE.stage === "track_c" && (ev.key === "b" || ev.key === "B")) {
+        syncSwitchAB("B");
+      }
+    });
+
     // Submission helpers
     async function copyFromBox(boxId, toastId) {
       const T = t();
       const box = document.getElementById(boxId);
       const toast = document.getElementById(toastId);
       if (!box) return;
-      const text = box.value;
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(text);
+          await navigator.clipboard.writeText(box.value);
           if (toast) toast.textContent = T.copiedMsg;
           return;
         }
       } catch (e) {}
       try {
-        box.focus();
-        box.select();
+        box.focus(); box.select();
         const ok = document.execCommand("copy");
         if (toast) toast.textContent = ok ? T.copiedMsg : T.copyFallback;
       } catch (e) {
         if (toast) toast.textContent = T.copyFallback;
       }
     }
-    window.copyResultJson = function() { return copyFromBox("result-json-box", "copy-toast"); };
-    window.copyBackupJson = function() { return copyFromBox("backup-json-box", "backup-toast"); };
+    window.copyResultJson = () => copyFromBox("result-json-box", "copy-toast");
+    window.copyBackupJson = () => copyFromBox("backup-json-box", "backup-toast");
 
     window.downloadResultJson = function() {
       const T = t();
@@ -1764,7 +2480,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `eval_${payload.submission_id}.json`;
+      a.download = `eval_v2_${payload.submission_id}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -1798,9 +2514,10 @@
       const payload = buildPayload();
       const bodyObj = {
         access_key: WEB3FORMS_ACCESS_KEY,
-        subject: `[Music Eval 2026] ${payload.submission_id} (${payload.participant.music_years}, ${payload.participant.device})`,
-        from_name: "Music Listening Study 2026",
+        subject: `[Music Eval 2026 v2] ${payload.submission_id} (${payload.participant.music_years}, ${payload.participant.device})`,
+        from_name: "Music Listening Study 2026 v2",
         submission_id: payload.submission_id,
+        schema_version: "2.0",
         participant_tag: payload.participant.tag || "(anonymous)",
         music_years: payload.participant.music_years,
         device: payload.participant.device,
@@ -1808,14 +2525,11 @@
         payload_json: JSON.stringify(payload)
       };
 
-      for (let attempt = 1; attempt <= 2; attempt++) {
+      for (let attempt = 1; attempt <= 3; attempt++) {
         try {
           const res = await fetch(SUBMIT_ENDPOINT, {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "Accept": "application/json"
-            },
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
             body: JSON.stringify(bodyObj)
           });
           const data = await res.json().catch(() => ({}));
@@ -1830,7 +2544,7 @@
             return;
           }
         } catch (e) {}
-        if (attempt < 2) await new Promise(r => setTimeout(r, 1500));
+        if (attempt < 3) await new Promise(r => setTimeout(r, 1400));
       }
 
       if (statusEl) statusEl.innerHTML = `<div class="notice-box terra">${T.autoUploadFail}</div>`;
@@ -1838,7 +2552,6 @@
       if (bkEl) bkEl.style.display = "none";
     }
 
-    // Header buttons
     document.getElementById("btn-lang").addEventListener("click", () => {
       STATE.lang = STATE.lang === "zh" ? "en" : "zh";
       saveState();
@@ -1855,13 +2568,22 @@
       }
     });
 
-    // Bootstrap
     (async function boot() {
       STATE = loadState();
       try {
         const res = await fetch("manifest.json", { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         MANIFEST = await res.json();
+        // Guard against stale localStorage assignment if manifest clip pool changed
+        if (STATE.assignment && STATE.assignment.trackA && STATE.assignment.trackA.length) {
+          const validA = new Set((MANIFEST.track_a_buckets || []).flat().map(c => c.id));
+          if (!validA.has(STATE.assignment.trackA[0].id)) {
+            const keepLang = STATE.lang;
+            STATE = initDefaultState();
+            STATE.lang = keepLang;
+            saveState();
+          }
+        }
         render();
       } catch (err) {
         document.getElementById("app").innerHTML = `
