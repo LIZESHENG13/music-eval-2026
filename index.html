@@ -528,9 +528,9 @@
       font-weight: 600;
       padding: 3px 10px;
       border-radius: 999px;
-      background: #fff;
-      border: 1px solid var(--terra-bd);
-      color: var(--terra);
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-bd);
+      color: var(--gold);
       transition: all 0.2s ease;
     }
     .listen-chip.ok {
@@ -1181,7 +1181,7 @@
         dlAudioShort: "MP3",
         dlMidiShort: "MIDI",
         listenedOk: "✓ 已试听",
-        listenedWait: (s) => `需试听 ≥5s (${s.toFixed(1)}s)`,
+        listenedWait: (s) => s > 0.05 ? `建议试听 ≥5s (${s.toFixed(1)}s)` : "建议试听 ≥5s",
         scaleLabels: ["很差", "较差", "一般", "较好", "极佳"],
         dimsA: [
           { k: "harmony", n: "和声与悦耳度", d: "音高与和弦进行是否自然和谐，无明显跑调或刺耳杂音" },
@@ -1287,7 +1287,7 @@
         dlAudioShort: "MP3",
         dlMidiShort: "MIDI",
         listenedOk: "✓ Listened",
-        listenedWait: (s) => `Listen ≥5s (${s.toFixed(1)}s)`,
+        listenedWait: (s) => s > 0.05 ? `Suggested ≥5s (${s.toFixed(1)}s)` : "Suggested ≥5s",
         scaleLabels: ["Very Poor", "Poor", "Fair", "Good", "Excellent"],
         dimsA: [
           { k: "harmony", n: "Harmony & Musicality", d: "Pleasant, consonant pitch and chord progressions without harsh artifacts" },
@@ -1452,14 +1452,13 @@
 
     function isItemAComplete(clipId) {
       const a = STATE.ansA[clipId];
-      return !!(a && a.harmony && a.coherence && a.orchestration && a.overall && (STATE.listened[clipId] || 0) >= MIN_LISTEN_SEC);
+      return !!(a && a.harmony && a.coherence && a.orchestration && a.overall);
     }
 
     function isItemBComplete(grp) {
       const b = STATE.ansB[grp.group_id];
       if (!b || !b.best_id) return false;
       for (const c of grp.clips) {
-        if ((STATE.listened[c.id] || 0) < MIN_LISTEN_SEC) return false;
         const r = b.ratings && b.ratings[c.id];
         if (!r || !r.alignment || !r.quality) return false;
       }
@@ -1467,11 +1466,7 @@
     }
 
     function isItemCComplete(pair) {
-      if (!STATE.ansC[pair.pair_id]) return false;
-      for (const c of pair.clips) {
-        if ((STATE.listened[c.id] || 0) < MIN_LISTEN_SEC) return false;
-      }
-      return true;
+      return !!STATE.ansC[pair.pair_id];
     }
 
     function countCompletedSteps() {
@@ -2330,7 +2325,6 @@
       const T = t();
       const clip = STATE.assignment.trackA[STATE.idxA];
       const a = STATE.ansA[clip.id] || {};
-      if ((STATE.listened[clip.id] || 0) < MIN_LISTEN_SEC) return showErr(T.errListen);
       if (!a.harmony || !a.coherence || !a.orchestration || !a.overall) return showErr(T.errRate);
       if (STATE.idxA < STATE.assignment.trackA.length - 1) {
         STATE.idxA++;
@@ -2397,9 +2391,6 @@
     window.nextB = function() {
       const T = t();
       const grp = STATE.assignment.trackB[STATE.idxB];
-      for (const c of grp.clips) {
-        if ((STATE.listened[c.id] || 0) < MIN_LISTEN_SEC) return showErr(T.errListen);
-      }
       const b = STATE.ansB[grp.group_id];
       if (!b || !b.best_id) return showErr(T.errRate);
       for (const c of grp.clips) {
@@ -2444,9 +2435,6 @@
     window.nextC = function() {
       const T = t();
       const pair = STATE.assignment.trackC[STATE.idxC];
-      for (const c of pair.clips) {
-        if ((STATE.listened[c.id] || 0) < MIN_LISTEN_SEC) return showErr(T.errListen);
-      }
       if (!STATE.ansC[pair.pair_id]) return showErr(T.errRate);
       if (STATE.idxC < STATE.assignment.trackC.length - 1) {
         STATE.idxC++;
