@@ -1245,8 +1245,9 @@
   </main>
 
   <script>
-    const SUBMIT_ENDPOINT = "https://api.web3forms.com/submit";
-    const WEB3FORMS_ACCESS_KEY = "e45a85da-15e6-4df5-b37b-1f349e4fe8a6";
+    const SUPABASE_URL = "https://kvrtfxztlepnjrtpzgpp.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Vy_oG-zGLcuSGh5c8x8deg_Qz8odwK6";
+    const SUPABASE_TABLE = "eval_submissions";
     const STORAGE_KEY = "music_eval_2026_state_v2b";
     const MIN_LISTEN_SEC = 5.0;
     let isUploading = false;
@@ -2967,36 +2968,46 @@
       let lastReason = "";
 
       try {
-        if (SUBMIT_ENDPOINT && WEB3FORMS_ACCESS_KEY) {
-          try {
-            const fd = new FormData();
-            fd.append("access_key", WEB3FORMS_ACCESS_KEY);
-            fd.append("subject", `[Music Eval 2026 v2] ${payload.submission_id} (${payload.participant.music_years}, ${payload.participant.device})`);
-            fd.append("from_name", "Music Listening Study 2026 v2");
-            fd.append("submission_id", payload.submission_id);
-            fd.append("schema_version", "2.0");
-            fd.append("participant_tag", payload.participant.tag || "(anonymous)");
-            fd.append("music_years", payload.participant.music_years);
-            fd.append("device", payload.participant.device);
-            fd.append("duration_sec", String(payload.duration_sec));
-            fd.append("payload_json", compactPayload);
+        if (SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY) {
+          const endpoint = `${SUPABASE_URL.replace(/\/$/, "")}/rest/v1/${SUPABASE_TABLE}`;
+          const rowBody = JSON.stringify({
+            submission_id: payload.submission_id,
+            schema_version: "2.0",
+            music_years: payload.participant.music_years,
+            device: payload.participant.device,
+            participant_tag: payload.participant.tag || "",
+            duration_sec: payload.duration_sec,
+            payload: payload
+          });
 
-            const res = await fetchWithTimeout(SUBMIT_ENDPOINT, {
-              method: "POST",
-              body: fd
-            }, 10000);
-            const data = await res.json().catch(() => ({}));
-            if (res.ok && data && data.success) {
-              STATE.uploaded = true;
-              saveState();
-              if (statusEl) {
-                statusEl.innerHTML = `<div class="notice-box teal" style="font-size:15px; font-weight:700; padding:16px;">${T.autoUploaded}</div>`;
+          for (let attempt = 1; attempt <= 2; attempt++) {
+            try {
+              const res = await fetchWithTimeout(endpoint, {
+                method: "POST",
+                headers: {
+                  "apikey": SUPABASE_PUBLISHABLE_KEY,
+                  "Content-Type": "application/json",
+                  "Prefer": "return=minimal"
+                },
+                body: rowBody
+              }, 12000);
+              if (res.ok) {
+                STATE.uploaded = true;
+                saveState();
+                if (statusEl) {
+                  statusEl.innerHTML = `<div class="notice-box teal" style="font-size:15px; font-weight:700; padding:16px;">${T.autoUploaded}</div>`;
+                }
+                return;
               }
-              return;
+              const errData = await res.json().catch(() => ({}));
+              lastReason = `HTTP ${res.status}${errData && errData.message ? ": " + errData.message : ""}`;
+              if (res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 429) {
+                break;
+              }
+            } catch (e) {
+              lastReason = e && e.name === "AbortError" ? "请求超时 / Timeout" : "网络未能直连 / Network unavailable";
             }
-            lastReason = `HTTP ${res.status}${data && data.message ? ": " + data.message : ""}`;
-          } catch (e) {
-            lastReason = e && e.name === "AbortError" ? "请求超时 / Timeout" : "网络未能直连 / Network unavailable";
+            if (attempt < 2) await new Promise(r => setTimeout(r, 1500));
           }
         } else {
           lastReason = "未配置自动发送接口";
